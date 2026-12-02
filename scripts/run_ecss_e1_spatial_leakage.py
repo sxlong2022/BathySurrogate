@@ -32,8 +32,9 @@ from _common import calc_metrics, guarded_optical_features, load_config, repo_pa
 from bathysurrogate.classic_models import ClassicModels
 from bathysurrogate.geostatistics import coords_norm_to_utm_km, effective_sample_size, fit_variogram_wls, regression_kriging_predict
 from bathysurrogate.spatial_diagnostics import compute_aoa_dissimilarity, load_native_gebco_grid, sample_native_gebco_features
+from build_oof_predictions import pixel_index
 from compute_block_sensitivity import assign_blocks, assign_folds, idw_predict; from plot_figure7 import load_land_mask
-N_ESTIMATORS: Final = 200; MAX_WORKERS: Final = min(8, os.cpu_count() or 1)
+N_ESTIMATORS: Final = 200; MAX_WORKERS: Final = min(24, os.cpu_count() or 1)
 BUFFERS_KM: Final = (0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0); BLOCKS: Final = (2, 3, 4, 6, 8)
 TERRAIN_KEYS: Final = ("depth_clipped", "depth_nearest", "slope_m_per_m", "laplacian", "local_std_3x3", "mixed_coast_flag")
 ModelKey = Literal["rf_old", "idw", "gebco_lin", "rf_no_opt_native", "rf_enh_native", "rk"]
@@ -73,7 +74,7 @@ def load_data() -> E1Data:
         raise E1DataError("Canonical spatial_folds.npz must contain 447 deduplicated rows")
     sentinel = np.load(require_file(resolve_input(config, "sentinel_series")), allow_pickle=True).item()
     blue_map, green_map = np.asarray(sentinel["blue"][-1], float), np.asarray(sentinel["green"][-1], float)
-    pixels = np.clip(np.rint(coords * (np.array(blue_map.shape) - 1)).astype(int), 0, np.array(blue_map.shape) - 1)
+    pixels = np.array([pixel_index(coord, *blue_map.shape) for coord in coords])
     blue, green = blue_map[pixels[:, 0], pixels[:, 1]], green_map[pixels[:, 0], pixels[:, 1]]
     if not (np.all(np.isfinite(blue)) and np.all(np.isfinite(green)) and np.all(blue > 0) and np.all(green > 0)):
         raise E1DataError("Canonical soundings lack valid latest Blue/Green optical samples")
@@ -227,7 +228,7 @@ def full_grid_aoa(data: E1Data, output_path: Path) -> None:
     """Fit full-data RF weights and map AOA over valid 64x64 optical pixels."""
     config = load_config(); domain = config["domain"]; sentinel = np.load(require_file(resolve_input(config, "sentinel_series")), allow_pickle=True).item()
     blue_map, green_map = np.asarray(sentinel["blue"][-1]), np.asarray(sentinel["green"][-1]); height, width = blue_map.shape
-    yy, xx = np.meshgrid((np.arange(height) + 0.5) / height, (np.arange(width) + 0.5) / width, indexing="ij"); coords = np.column_stack((yy.ravel(), xx.ravel()))
+    yy, xx = np.meshgrid(np.linspace(0.0, 1.0, height), np.linspace(0.0, 1.0, width), indexing="ij"); coords = np.column_stack((yy.ravel(), xx.ravel()))
     water = load_land_mask(config, blue_map.shape)
     water = np.ones(blue_map.size, dtype=bool) if water is None else water.ravel()
     water &= np.isfinite(blue_map.ravel()) & np.isfinite(green_map.ravel()) & (blue_map.ravel() > 0) & (green_map.ravel() > 0)

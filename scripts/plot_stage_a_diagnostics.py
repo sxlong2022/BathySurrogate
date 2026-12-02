@@ -1,12 +1,13 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.9"
-# dependencies = ["numpy", "matplotlib", "PyYAML"]
+# dependencies = ["numpy", "matplotlib", "PyYAML", "netCDF4", "scipy"]
 # ///
 """Render ECSS Stage A diagnostic figures (A1-A4) from verified CSV/NPZ outputs."""
 from __future__ import annotations
 
 import csv
+import importlib.util
 import sys
 from pathlib import Path
 from typing import Any
@@ -18,7 +19,16 @@ import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from _common import apply_style, load_config, panel_tag, repo_path, resolve_input  # noqa: E402
-from bathysurrogate.spatial_diagnostics import load_native_gebco_grid, sample_native_gebco_features  # noqa: E402
+_DIAG_SPEC = importlib.util.spec_from_file_location(
+    "bathysurrogate_spatial_diagnostics",
+    Path(__file__).resolve().parents[1] / "bathysurrogate" / "spatial_diagnostics.py",
+)
+assert _DIAG_SPEC is not None and _DIAG_SPEC.loader is not None
+_DIAG_MOD = importlib.util.module_from_spec(_DIAG_SPEC)
+sys.modules[_DIAG_SPEC.name] = _DIAG_MOD
+_DIAG_SPEC.loader.exec_module(_DIAG_MOD)
+load_native_gebco_grid = _DIAG_MOD.load_native_gebco_grid
+sample_native_gebco_features = _DIAG_MOD.sample_native_gebco_features
 
 
 def read_csv_rows(path: Path) -> list[dict[str, str]]:
@@ -71,9 +81,10 @@ def plot_fig_a1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     panel_tag(ax, "(a)", config)
 
     ax = axes[0, 1]
-    tids = [f"TID {r['tid']}\n(n={r['n']})" for r in tid]
-    t_mae = [float(r["MAE"]) for r in tid]
-    t_bias = [float(r["bias"]) for r in tid]
+    tid_valid = [r for r in tid if int(r["n"]) > 0]
+    tids = [f"TID {r['tid']}\n(n={r['n']})" for r in tid_valid]
+    t_mae = [float(r["MAE"]) for r in tid_valid]
+    t_bias = [float(r["bias"]) for r in tid_valid]
     x = np.arange(len(tids))
     ax.bar(x - 0.18, t_mae, 0.35, color="#2b5c8f", edgecolor="black", lw=0.6, label="MAE")
     ax.bar(x + 0.18, t_bias, 0.35, color="#e67e22", edgecolor="black", lw=0.6, label="Signed bias")
@@ -104,9 +115,10 @@ def plot_fig_a1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     panel_tag(ax, "(c)", config)
 
     ax = axes[1, 1]
-    labels = [f"{r['depth_stratum_m']} m\n(n={r['n']})" for r in dep]
-    biases = [float(r["bias"]) for r in dep]
-    d_maes = [float(r["MAE"]) for r in dep]
+    dep_valid = [r for r in dep if int(r["n"]) > 0]
+    labels = [f"{r['depth_stratum_m']} m\n(n={r['n']})" for r in dep_valid]
+    biases = [float(r["bias"]) for r in dep_valid]
+    d_maes = [float(r["MAE"]) for r in dep_valid]
     xd = np.arange(len(labels))
     ax.bar(xd - 0.18, d_maes, 0.35, color="#3b7a57", edgecolor="black", lw=0.6, label="MAE")
     ax.bar(xd + 0.18, biases, 0.35, color="#8e44ad", edgecolor="black", lw=0.6, label="Signed bias")

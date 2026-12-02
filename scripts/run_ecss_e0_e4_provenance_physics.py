@@ -191,6 +191,8 @@ def run_e4(data: StageData) -> None:
             None)
         samples = sample_native_gebco_features(grid, data.coords, extent=data.extent) if samples is None else samples
         predicted = samples["depth_clipped"]
+        if not np.all(np.isfinite(predicted)):
+            raise ContractError(f"GEBCO_{year} produced non-finite sampled depths")
         predictions[year] = predicted
         metrics = calc_metrics(data.depths, predicted)
         grid_counts, sounding_counts = tid_counts(grid.tid), tid_counts(samples["tid"])

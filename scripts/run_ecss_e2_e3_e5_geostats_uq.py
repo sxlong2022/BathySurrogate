@@ -70,15 +70,26 @@ def conformal_quantile(scores: np.ndarray, alpha: float) -> float:
 
 def grad_norm_conformal(truth: np.ndarray, pred: np.ndarray, folds: np.ndarray,
                         blocks: np.ndarray, nested: dict[int, np.ndarray] | None,
-                        scales: dict[int, np.ndarray], alpha: float) -> ConformalResult:
-    """Build nested intervals with scale models fitted inside each outer fold."""
+                        slopes: np.ndarray, alpha: float,
+                        nested_scale_preds: dict[tuple[int, int], np.ndarray] | None = None) -> ConformalResult:
+    """Build nested intervals with three-way cross-fitted slope-scale models."""
     lower, upper = np.empty_like(truth), np.empty_like(truth)
     for fold in np.unique(folds):
         held_out = folds == fold
         calibration = (folds != fold) & ~np.isin(blocks, np.unique(blocks[held_out]))
         cal_pred = pred if nested is None else nested[int(fold)]
-        scores = np.abs(truth[calibration] - cal_pred[calibration]) / scales[int(fold)][calibration]
-        radius = conformal_quantile(scores, alpha) * scales[int(fold)][held_out]
+        outer_train = folds != fold
+        outer_scale_fit = LinearRegression().fit(slopes[outer_train, None], np.abs(truth[outer_train] - cal_pred[outer_train]))
+        held_scale = np.maximum(outer_scale_fit.intercept_ + outer_scale_fit.coef_[0] * slopes[held_out], 0.5)
+        cal_scale = np.empty_like(truth)
+        for inner in np.unique(folds[outer_train]):
+            inner_cal = folds == inner
+            inner_train = outer_train & (folds != inner) & ~np.isin(blocks, np.unique(blocks[inner_cal]))
+            scale_pred = cal_pred if nested_scale_preds is None else nested_scale_preds[(int(fold), int(inner))]
+            inner_fit = LinearRegression().fit(slopes[inner_train, None], np.abs(truth[inner_train] - scale_pred[inner_train]))
+            cal_scale[inner_cal] = np.maximum(inner_fit.intercept_ + inner_fit.coef_[0] * slopes[inner_cal], 0.5)
+        scores = np.abs(truth[calibration] - cal_pred[calibration]) / cal_scale[calibration]
+        radius = conformal_quantile(scores, alpha) * held_scale
         lower[held_out], upper[held_out] = pred[held_out] - radius, pred[held_out] + radius
     width = upper - lower
     covered = (truth >= lower) & (truth <= upper)
@@ -227,14 +238,18 @@ def main() -> int:
     for row, p_holm in zip(wilcoxon_rows, adjusted):
         row["p_holm"] = float(p_holm)
     write_csv(output / "e2_wilcoxon_holm.csv", ["contrast", "n_blocks", "mean_dmae", "wilcoxon_w", "p_value", "p_holm", "ci_low", "ci_high"], wilcoxon_rows)
-    nested_cache: dict[str, dict[int, np.ndarray] | None] = {}; scale_cache: dict[str, dict[int, np.ndarray]] = {}
+    nested_cache: dict[str, dict[int, np.ndarray] | None] = {}
+    scale_pred_cache: dict[str, dict[tuple[int, int], np.ndarray] | None] = {}
     alpha, seed = 0.10, int(config["analysis"]["bootstrap_seed"]); uq_rows = []
+    slopes = native_samples["slope_m_per_m"]
     for model in UQ_MODELS:
         if model not in nested_cache:
             nested = None
-            scales: dict[int, np.ndarray] = {}
+            scale_preds = None
             if model != "gebco_nc":
                 nested = {}
+                scale_preds = {}
+                triple_cache: dict[tuple[int, int, int], np.ndarray] = {}
                 for fold in range(5):
                     cal_pred = predictions[model].copy()
                     for inner in range(5):
@@ -242,19 +257,26 @@ def main() -> int:
                             train = np.where((fold_ids != fold) & (fold_ids != inner))[0]
                             query = np.where(fold_ids == inner)[0]
                             cal_pred[query] = fit_predict(model, train, query)
+                            tri_pred = predictions[model].copy()
+                            for sub in range(5):
+                                if sub != fold and sub != inner:
+                                    key = tuple(sorted((fold, inner, sub)))
+                                    if key not in triple_cache:
+                                        t3 = np.where((fold_ids != key[0]) & (fold_ids != key[1]) & (fold_ids != key[2]))[0]
+                                        q3 = np.where(np.isin(fold_ids, key))[0]
+                                        triple_cache[key] = fit_predict(model, t3, q3)
+                                    q_sub = np.where(fold_ids == sub)[0]
+                                    q_mask = np.isin(np.where(np.isin(fold_ids, key))[0], q_sub)
+                                    tri_pred[q_sub] = triple_cache[key][q_mask]
+                            scale_preds[(fold, inner)] = tri_pred
                     nested[fold] = cal_pred
-            for fold in range(5):
-                train = np.where(fold_ids != fold)[0]
-                fitted = predictions[model] if nested is None else nested[fold]
-                scale_model = LinearRegression().fit(native_samples["slope_m_per_m"][train, None],
-                                                     np.abs(depths[train] - fitted[train]))
-                scales[fold] = np.maximum(scale_model.intercept_ + scale_model.coef_[0] * native_samples["slope_m_per_m"], 0.5)
-            nested_cache[model], scale_cache[model] = nested, scales
-        nested, scales = nested_cache[model], scale_cache[model]
+            nested_cache[model] = nested
+            scale_pred_cache[model] = scale_preds
+        nested, scale_preds = nested_cache[model], scale_pred_cache[model]
         results = {
             "naive_random_conformal": naive_random_conformal_uq(depths, predictions[model], alpha=alpha, seed=seed),
             "nested_block_conformal": block_aware_conformal_uq(depths, predictions[model], fold_ids, blocks, alpha=alpha, nested_oof_calib_preds=nested),
-            "nested_grad_norm_conformal": grad_norm_conformal(depths, predictions[model], fold_ids, blocks, nested, scales, alpha),
+            "nested_grad_norm_conformal": grad_norm_conformal(depths, predictions[model], fold_ids, blocks, nested, slopes, alpha, scale_preds),
         }
         for method, result in results.items():
             uq_rows.append({"model": model, "method": method, "mean_coverage": result["mean_coverage"],
