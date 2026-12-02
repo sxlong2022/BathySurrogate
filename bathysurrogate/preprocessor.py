@@ -248,14 +248,14 @@ class DataPreprocessor:
             if self.region is None:
                 raise ValueError("Study region not set, please specify region parameter during initialization")
             
-            # Get study area bounds
-            bounds = self.region.bounds().getInfo()
-            min_lon = bounds['coordinates'][0][0][0]  # West boundary
-            min_lat = bounds['coordinates'][0][0][1]  # South boundary
-            max_lon = bounds['coordinates'][0][2][0]  # East boundary
-            max_lat = bounds['coordinates'][0][2][1]  # North boundary
-        
-            logger.info(f"Retrieving nautical chart data within region [{min_lon:.3f}, {min_lat:.3f}, {max_lon:.3f}, {max_lat:.3f}]...")
+            if isinstance(self.region, (list, tuple, np.ndarray)) and len(self.region) == 4:
+                min_lon, min_lat, max_lon, max_lat = [float(v) for v in self.region]
+            else:
+                bounds = self.region.bounds().getInfo()
+                min_lon = bounds['coordinates'][0][0][0]  # West boundary
+                min_lat = bounds['coordinates'][0][0][1]  # South boundary
+                max_lon = bounds['coordinates'][0][2][0]  # East boundary
+                max_lat = bounds['coordinates'][0][2][1]  # North boundary
         
             # Read nautical chart data
             chart_files = glob.glob(os.path.join('Official_nautical_chart', '*_sample.xyz'))
@@ -275,14 +275,21 @@ class DataPreprocessor:
             
             points_data = np.vstack(points_data)
         
+            # Deduplicate exact overlapping chart coordinates (preserve first occurrence)
+            _, unique_idx = np.unique(np.round(points_data[:, :2], 7), axis=0, return_index=True)
+            unique_idx = np.sort(unique_idx)
+            if len(unique_idx) < len(points_data):
+                logger.info(f"Deduplicated chart soundings: {len(points_data)} -> {len(unique_idx)} unique coordinates")
+            points_data = points_data[unique_idx]
+        
             # Extract coordinates and depths
             lon = points_data[:, 0]
             lat = points_data[:, 1]
             depths = points_data[:, 2]
         
-            # Convert geographic coordinates to normalized grid coordinates (0-1 range)
+            # Convert geographic coordinates to normalized grid coordinates (0-1, North-up: y=0 at max_lat)
             norm_coords = np.zeros((len(lon), 2))
-            norm_coords[:, 0] = (lat - min_lat) / (max_lat - min_lat)
+            norm_coords[:, 0] = (max_lat - lat) / (max_lat - min_lat)
             norm_coords[:, 1] = (lon - min_lon) / (max_lon - min_lon)
         
             logger.info(f"Found {len(depths)} nautical chart observation points in study region")

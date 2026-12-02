@@ -22,8 +22,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from _common import load_config, repo_path, require_file, resolve_input
-
+from _common import (load_config, repo_path, require_file, resolve_input,
+                     validate_enhanced_checkpoint)
 
 def main() -> int:
     """Apply the full-dataset surrogate to every annual composite."""
@@ -54,14 +54,13 @@ def main() -> int:
 
     # A stale checkpoint would silently produce a 7-feature product that no
     # longer matches the reported validation. Fail loudly instead.
-    n_expected = int(config["ablation"]["tiers"][-1]["n_features"])
-    n_model = getattr(model.rf_model, "n_features_in_", None)
-    if n_model != n_expected:
-        raise ValueError(
-            f"Checkpoint expects {n_model} features but the operational "
-            f"surrogate uses {n_expected}. Retrain with: "
-            "python run_bathymetry.py --stage 1.5"
-        )
+    full_tier = next(
+        (t for t in config["ablation"]["tiers"] if t.get("ssot_column") == "rf_enh"),
+        None,
+    )
+    if full_tier is None:
+        raise KeyError("Missing operational 'rf_enh' tier in config['ablation']['tiers'].")
+    validate_enhanced_checkpoint(model.rf_model, model.rf_params)
 
     years = list(config["domain"]["years"])
     if len(years) > sentinel["blue"].shape[0]:

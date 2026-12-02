@@ -16,6 +16,7 @@ import torch.nn as nn
 from .preprocessor import DataPreprocessor
 from torch.utils.checkpoint import checkpoint
 import math
+from PIL import Image
 
 # Add S3GM code directory to sys.path
 s3gm_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'S3GM', 'Code')
@@ -122,6 +123,18 @@ class S3GMWrapper:
         """Set surrogate models."""
         self.classic_models = classic_models
         logger.info("Surrogate model updated in S3GM wrapper")
+    @staticmethod
+    def _load_jrc_mask_tensor(T: int, H: int, W: int, mask_path: str = 'results/s3gm_visualization/land_water_mask.tif') -> torch.Tensor:
+        """Load JRC land/water mask (1=water, 0=land) resized to (H, W) and broadcast to [T, 1, H, W]."""
+        if os.path.exists(mask_path):
+            with Image.open(mask_path) as img:
+                resized = img.convert('L').resize((W, H), Image.NEAREST)
+                arr = (np.asarray(resized, dtype=np.float32) > 0).astype(np.float32)
+            t_mask = torch.from_numpy(arr).unsqueeze(0).unsqueeze(0).repeat(T, 1, 1, 1)
+            return t_mask
+        logger.warning(f"JRC mask {mask_path} not found; falling back to all-water mask")
+        return torch.ones((T, 1, H, W), dtype=torch.float32)
+
 
     def _prepare_input_data(self, normalized_classic, gebco_data, measurements):
         """Prepare input tensor."""
@@ -205,7 +218,7 @@ class S3GMWrapper:
                 print(f"Input tensor shape after measurements: {input_tensor.shape}")
         
             # 4. Unified spatial domain mask
-            unified_mask = torch.ones((T, 1, H, W))
+            unified_mask = self._load_jrc_mask_tensor(T, H, W)
             #print(f"Unified mask shape: {unified_mask.shape}")
             #print(f"Unified mask value range: [{unified_mask.min()}, {unified_mask.max()}]")
 
@@ -335,7 +348,6 @@ class S3GMWrapper:
             fused_depth = classic_norm_full.clone()
             # Pretraining embeds sparse sounding measurements into Channel 2
             try:
-                from bathymetry.preprocessor import DataPreprocessor
                 preprocessor = DataPreprocessor(region=[122.35, 30.62, 122.6, 30.8])
                 nautical_charts = preprocessor.get_sparse_points()
                 chart_depths = nautical_charts['depths']
@@ -360,15 +372,13 @@ class S3GMWrapper:
                     input_tensor[0, t, 3:4] = mask_grid.unsqueeze(0)
                 logger.info(f"Pretraining depth channel populated with {int(mask_grid.sum())} sounding points")
             except Exception as e:
-            # Fallback to pure RF surrogate prior
-                logger.warning(f"Sounding embedding failed, falling back to pure RF prior: {e}")
-                input_tensor[0, :, 2:3] = fused_depth.unsqueeze(1) * depth_weight
-                input_tensor[0, :, 3:4] = 1.0
+                logger.error(f"Sounding embedding failed during pretraining; aborting instead of using all-observed fallback: {e}")
+                raise
             
             # 4. Observation mask channel (1=sounding, 0=unobserved)
 
-            # 5. Spatial domain mask (all ones during pretraining)
-            input_tensor[0, :, 4:5] = 1.0
+            # 5. Spatial domain mask (unified JRC land/water mask)
+            input_tensor[0, :, 4:5] = self._load_jrc_mask_tensor(T, H, W)
             
             # Apply tensor transformation
             transformed_tensor = self._transform_pretrain(input_tensor.to(self.device))
@@ -658,10 +668,10 @@ class S3GMWrapper:
                     total_mask_points += points_count
                     logger.info(f"Year {year}: retained {points_count:.0f} soundings ({year_factor*100:.0f}%)")
             
-            # Spatial observation mask
-            input_tensor[0, :, 4:5] = 1.0
+            # Unified JRC land/water domain mask
+            input_tensor[0, :, 4:5] = self._load_jrc_mask_tensor(T, H, W)
             
-            # Spatial observation mask
+            # Distance-based spatial weighting helper
             def calculate_spatial_weights(mask, decay=None):
                 """Compute distance-based spatial decay weights."""
                 if decay is None:
@@ -1002,8 +1012,7 @@ class S3GMWrapper:
                 logger.info(f"Adjusted input tensor shape: {input_tensor.shape} -> {adjusted_input_tensor.shape}")
             except Exception as e:
                 logger.error(f"Error adjusting input tensor: {e}")
-            # Internal processing step
-                adjusted_input_tensor = input_tensor
+                raise
         
             # Execute reverse diffusion trajectory
             return self._run_diffusion(

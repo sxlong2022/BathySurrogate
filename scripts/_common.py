@@ -34,8 +34,7 @@ DEFAULT_CONFIG_PATH = CONFIG_DIR / "figures.yaml"
 DATA_ROOT_ENV = "BATHYSURROGATE_DATA_ROOT"
 
 #: Prefixes that resolve against the data root instead of the code root.
-DATA_PREFIXES = ("results", "intermediate_results", "logging")
-
+DATA_PREFIXES = ("results", "intermediate_results", "logging", "GEBCO_Bathymetry", "Official_nautical_chart")
 # Make the package importable when a script is run directly from scripts/.
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -190,7 +189,10 @@ def block_mae(df, model: str, block_column: str = "block_id",
     values = np.empty(block_ids.size, dtype=float)
     for index, block in enumerate(block_ids):
         subset = df[df[block_column] == block]
-        values[index] = float(np.mean(np.abs(subset[model].values - subset[true_column].values)))
+        y_pred = np.asarray(subset[model].values, dtype=float)
+        y_true = np.asarray(subset[true_column].values, dtype=float)
+        valid = np.isfinite(y_pred) & np.isfinite(y_true)
+        values[index] = float(np.mean(np.abs(y_pred[valid] - y_true[valid]))) if np.any(valid) else float("nan")
     return block_ids, values
 
 
@@ -305,8 +307,91 @@ def panel_tag(ax, text: str, config: Dict, x: float = 0.03, y: float = 0.94) -> 
 
 
 def distance_km(config: Dict, nn_dist: np.ndarray) -> np.ndarray:
-    """Convert normalized nearest-neighbour distances to kilometres."""
-    return np.asarray(nn_dist, dtype=float) * float(config["domain"]["roi_side_km"])
+    """Convert normalized isotropic distances to approximate km (prefer nn_dist_km column)."""
+    w_km = float(config["domain"].get("domain_width_km", 23.948))
+    h_km = float(config["domain"].get("domain_height_km", 19.956))
+    scale_km = 0.5 * (w_km + h_km)
+    return np.asarray(nn_dist, dtype=float) * scale_km
+
+
+def sample_native_gebco_points(config: Dict, coordinates: np.ndarray) -> np.ndarray:
+    """Sample clipped native-resolution GEBCO_2024 depths at normalized [0,1] coords."""
+    import shutil
+    import tempfile
+    import netCDF4
+    from scipy.interpolate import RegularGridInterpolator
+
+    nc_path = require_file(
+        resolve_input(config, "gebco_nc"),
+        "Native GEBCO_2024 NetCDF grid is required for gebco_nc and gebco_lin.",
+    )
+    with tempfile.NamedTemporaryFile(suffix=".nc", delete=False) as tmp:
+        tmp_nc = tmp.name
+    try:
+        shutil.copyfile(nc_path, tmp_nc)
+        with netCDF4.Dataset(tmp_nc) as nc:
+            nc_lat = np.asarray(nc.variables["lat"][:], dtype=float)
+            nc_lon = np.asarray(nc.variables["lon"][:], dtype=float)
+            nc_elev = np.ma.asarray(nc.variables["elevation"][:], dtype=float).filled(np.nan)
+    finally:
+        if os.path.exists(tmp_nc):
+            os.remove(tmp_nc)
+    west, south, east, north = [float(v) for v in config["domain"]["extent"]]
+    coords_arr = np.asarray(coordinates, dtype=float)
+    pt_lat = north - coords_arr[:, 0] * (north - south)
+    pt_lon = west + coords_arr[:, 1] * (east - west)
+    lat_order = np.argsort(nc_lat)
+    lon_order = np.argsort(nc_lon)
+    nc_lat = nc_lat[lat_order]
+    nc_lon = nc_lon[lon_order]
+    nc_elev = nc_elev[np.ix_(lat_order, lon_order)]
+    interp = RegularGridInterpolator(
+        (nc_lat, nc_lon), -nc_elev, method="linear", bounds_error=False, fill_value=None,
+    )
+    return np.maximum(interp(np.column_stack([pt_lat, pt_lon])), 0.0)
+
+
+def guarded_optical_features(blue: np.ndarray, green: np.ndarray, stats: Dict[str, float]) -> Tuple[np.ndarray, np.ndarray]:
+    """Compute 7 standardized optical features with validity mask and safe divisions."""
+    b = np.asarray(blue, dtype=float)
+    g = np.asarray(green, dtype=float)
+    valid = np.isfinite(b) & np.isfinite(g) & (b > 0) & (g > 0)
+    out = np.full((b.size, 7), np.nan, dtype=float)
+    if not np.any(valid):
+        return out, valid
+    bv, gv = b[valid], g[valid]
+    b_std = float(stats["blue_std"]) if float(stats["blue_std"]) > 1e-12 else 1.0
+    g_std = float(stats["green_std"]) if float(stats["green_std"]) > 1e-12 else 1.0
+    br_std = float(stats["band_ratio_std"]) if float(stats["band_ratio_std"]) > 1e-12 else 1.0
+    bn = (bv - float(stats["blue_mean"])) / b_std
+    gn = (gv - float(stats["green_mean"])) / g_std
+    br = (np.log(bv / gv) - float(stats["band_ratio_mean"])) / br_std
+    lb, lg = np.log(bv), np.log(gv)
+    denom = bn + gn
+    depth_index = np.divide(bn - gn, denom, out=np.zeros_like(denom, dtype=float), where=np.abs(denom) > 1e-12)
+    out[valid] = np.column_stack([bn, gn, br, lb, lg, lb - lg, depth_index])
+    return out, valid
+
+
+EXPECTED_ENHANCED_FEATURES = [
+    "blue", "green", "band_ratio", "log_blue", "log_green", "log_ratio",
+    "depth_index", "gebco_depth", "coord_y", "coord_x", "nn_dist", "nn_depth",
+]
+
+
+def validate_enhanced_checkpoint(rf_model, rf_params: Dict) -> None:
+    """Ensure an enhanced RF checkpoint matches the 12-feature schema."""
+    n_model = getattr(rf_model, "n_features_in_", None)
+    if n_model != len(EXPECTED_ENHANCED_FEATURES):
+        raise ValueError(
+            f"Checkpoint expects {n_model} features; expected {len(EXPECTED_ENHANCED_FEATURES)}. "
+            "Retrain with: python run_bathymetry.py --stage 1.5"
+        )
+    if not bool(rf_params.get("enhanced", False)):
+        raise ValueError("Checkpoint metadata does not mark enhanced=True.")
+    fnames = list(rf_params.get("feature_names") or rf_params.get("feature_importances", {}).keys())
+    if fnames != EXPECTED_ENHANCED_FEATURES:
+        raise ValueError(f"Checkpoint feature schema mismatch: {fnames} != {EXPECTED_ENHANCED_FEATURES}")
 
 
 def report(png_path: str, pdf_path: str, extra: str = "") -> None:

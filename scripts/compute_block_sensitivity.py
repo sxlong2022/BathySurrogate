@@ -23,10 +23,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from _common import calc_metrics, load_config, repo_path, require_file, resolve_input
-
+from _common import (calc_metrics, load_config, repo_path, require_file,
+                     resolve_input, sample_native_gebco_points)
 #: Models included in the sensitivity table.
-MODEL_KEYS = ["lyzenga", "idw", "rf_enh"]
+MODEL_KEYS = ["lyzenga", "idw", "rf_old", "rf_enh", "rf_no_opt", "gebco_lin"]
 
 #: Number of cross-validation folds.
 N_FOLDS = 5
@@ -58,25 +58,15 @@ def assign_folds(block_ids: np.ndarray, n_folds: int) -> np.ndarray:
     return np.array([block_to_fold[int(block)] for block in block_ids])
 
 
-def spectral_features(blue: np.ndarray, green: np.ndarray) -> np.ndarray:
-    """The 7 spectral features without any spatial term."""
-    return np.column_stack([
-        blue, green,
-        np.log(blue / green),
-        np.log(blue),
-        np.log(green),
-        np.log(blue) - np.log(green),
-        (blue - green) / (blue + green),
-    ])
-
-
 def idw_predict(test_coords: np.ndarray, train_coords: np.ndarray,
-                train_depth: np.ndarray, power: int = 4) -> np.ndarray:
-    """Inverse Distance Weighting with power = 4."""
+                train_depth: np.ndarray, power: int = 4,
+                width_km: float = 23.948, height_km: float = 19.956) -> np.ndarray:
+    """Inverse Distance Weighting with power = 4 in metric UTM km."""
     predictions = np.empty(test_coords.shape[0], dtype=float)
     for index, point in enumerate(test_coords):
-        distances = np.maximum(
-            np.sqrt(np.sum((train_coords - point) ** 2, axis=1)), 1e-6)
+        dy = (train_coords[:, 0] - point[0]) * height_km
+        dx = (train_coords[:, 1] - point[1]) * width_km
+        distances = np.maximum(np.sqrt(dy ** 2 + dx ** 2), 1e-6)
         weights = 1.0 / distances ** power
         predictions[index] = float(np.sum(weights * train_depth) / np.sum(weights))
     return predictions
@@ -113,11 +103,9 @@ def run_protocol(config: dict, n_blocks_per_axis: int) -> list:
     ])
     blue_points = blue_map[pixels[:, 0], pixels[:, 1]]
     green_points = green_map[pixels[:, 0], pixels[:, 1]]
-    gebco_points = np.array([
-        -gebco_map[row, column] if gebco_map[row, column] < 0 else gebco_map[row, column]
-        for row, column in pixels
-    ])
-
+    from bathysurrogate.classic_models import ClassicModels
+    gebco_points = ClassicModels.sample_gebco_depth(gebco_map, coordinates)
+    gebco_nc_points = sample_native_gebco_points(config, coordinates)
     block_ids = assign_blocks(coordinates, n_blocks_per_axis)
     fold_ids = assign_folds(block_ids, N_FOLDS)
 
@@ -135,54 +123,38 @@ def run_protocol(config: dict, n_blocks_per_axis: int) -> list:
         train_coords = coordinates[train_mask]
         train_depth = depths[train_mask]
 
+        w_km = float(config["domain"].get("domain_width_km", 23.948))
+        h_km = float(config["domain"].get("domain_height_km", 19.956))
         pooled["idw"][test_indices] = idw_predict(
-            coordinates[test_mask], train_coords, train_depth)
+            coordinates[test_mask], train_coords, train_depth, width_km=w_km, height_km=h_km)
 
-        # Optical-only Random Forest with 7 features.
-        optical = RandomForestRegressor(**rf_settings)
-        optical.fit(spectral_features(blue_points[train_mask], green_points[train_mask]),
-                    train_depth)
-        pooled["rf_enh"][test_indices] = np.clip(
-            optical.predict(spectral_features(blue_points[test_mask],
-                                              green_points[test_mask])),
+        # Optical-only Random Forest with 7 features (canonical ClassicModels standardization).
+        optical = ClassicModels()
+        optical.train_rf(blue_points[train_mask], green_points[train_mask],
+                         train_depth, use_enhanced=False)
+        pooled["rf_old"][test_indices] = np.clip(
+            optical.predict_rf_points(blue_points[test_mask], green_points[test_mask]),
             depth_min, depth_max,
         )
-
-        # Enhanced Random Forest with 12 features.
-        neighbors_train = np.empty((train_coords.shape[0], 2), dtype=float)
-        for index, point in enumerate(train_coords):
-            distances = np.sqrt(np.sum((train_coords - point) ** 2, axis=1))
-            distances[distances < 1e-9] = np.inf
-            nearest = int(np.argmin(distances))
-            neighbors_train[index, 0] = distances[nearest]
-            neighbors_train[index, 1] = train_depth[nearest]
-
+        from sklearn.linear_model import LinearRegression
+        lr = LinearRegression().fit(gebco_nc_points[train_mask, None], train_depth)
+        pooled["gebco_lin"][test_indices] = np.clip(lr.predict(gebco_nc_points[test_mask, None]), depth_min, depth_max)
+        # Prior+Spatial RF (no optical, 5 features) and Enhanced RF (12 features).
+        helper = ClassicModels()
         test_coords = coordinates[test_mask]
-        neighbors_test = np.empty((test_coords.shape[0], 2), dtype=float)
-        for index, point in enumerate(test_coords):
-            distances = np.sqrt(np.sum((train_coords - point) ** 2, axis=1))
-            nearest = int(np.argmin(distances))
-            neighbors_test[index, 0] = distances[nearest]
-            neighbors_test[index, 1] = train_depth[nearest]
+        neighbors_train = helper._nearest_features(train_coords, train_coords, train_depth, exclude_self=True)
+        neighbors_test = helper._nearest_features(test_coords, train_coords, train_depth, exclude_self=False)
+        rf_no = RandomForestRegressor(**rf_settings).fit(np.column_stack([gebco_points[train_mask], train_coords, neighbors_train]), train_depth)
+        pooled["rf_no_opt"][test_indices] = np.clip(rf_no.predict(np.column_stack([gebco_points[test_mask], test_coords, neighbors_test])), depth_min, depth_max)
 
-        design_train = np.column_stack([
-            spectral_features(blue_points[train_mask], green_points[train_mask]),
-            gebco_points[train_mask],
-            train_coords[:, 0], train_coords[:, 1],
-            neighbors_train,
-        ])
-        design_test = np.column_stack([
-            spectral_features(blue_points[test_mask], green_points[test_mask]),
-            gebco_points[test_mask],
-            test_coords[:, 0], test_coords[:, 1],
-            neighbors_test,
-        ])
-
-        enhanced = RandomForestRegressor(**rf_settings)
-        enhanced.fit(design_train, train_depth)
+        enhanced = ClassicModels()
+        enhanced.train_rf(blue_points[train_mask], green_points[train_mask],
+                          train_depth, gebco_band=gebco_map, coords=train_coords, use_enhanced=True)
         pooled["rf_enh"][test_indices] = np.clip(
-            enhanced.predict(design_test), depth_min, depth_max)
-
+            enhanced.predict_rf_points(blue_points[test_mask], green_points[test_mask],
+                                       gebco_band=gebco_map, coords=test_coords),
+            depth_min, depth_max,
+        )
         # Lyzenga log-linear model, refit per fold.
         design_train = np.column_stack([
             np.ones(train_depth.size),

@@ -107,23 +107,17 @@ def nearest_sounding_features(target_coords: np.ndarray, train_coords: np.ndarra
 
 def gebco_at_coords(gebco_map: np.ndarray, coords: np.ndarray) -> np.ndarray:
     """Sample the GEBCO prior at normalized coordinates, returned as depth."""
-    height, width = gebco_map.shape
-    values = np.empty(coords.shape[0], dtype=float)
-    for index, coord in enumerate(coords):
-        row = int(min(max(coord[0] * (height - 1), 0), height - 1))
-        column = int(min(max(coord[1] * (width - 1), 0), width - 1))
-        raw = float(gebco_map[row, column])
-        values[index] = -raw if raw < 0 else raw
-    return values
+    from bathysurrogate.classic_models import ClassicModels
+    return ClassicModels.sample_gebco_depth(gebco_map, coords)
 
 
 def build_design_matrix(coords: np.ndarray, train_coords: np.ndarray,
                         train_depths: np.ndarray, gebco_values: np.ndarray,
                         optical: List[np.ndarray], use_gebco: bool,
                         use_coords: bool, use_neighbors: bool,
-                        exclude_self: bool) -> np.ndarray:
+                        exclude_self: bool, use_optical: bool = True) -> np.ndarray:
     """Assemble the feature matrix for one ablation tier."""
-    columns = list(optical)
+    columns = list(optical) if use_optical else []
 
     if use_gebco:
         columns.append(gebco_values)
@@ -249,15 +243,16 @@ def run_experiment(config: Dict) -> Tuple[str, Dict[str, Dict[str, float]]]:
             )
 
             train_coords = coordinates[train_mask]
+            use_opt = bool(tier.get("use_optical", True))
             design_train = build_design_matrix(
                 train_coords, train_coords, train_depth, gebco_points[train_mask],
                 optical_train, tier["use_gebco"], tier["use_coords"],
-                tier["use_neighbors"], exclude_self=True,
+                tier["use_neighbors"], exclude_self=True, use_optical=use_opt,
             )
             design_test = build_design_matrix(
                 coordinates[test_mask], train_coords, train_depth,
                 gebco_points[test_mask], optical_test, tier["use_gebco"],
-                tier["use_coords"], tier["use_neighbors"], exclude_self=False,
+                tier["use_coords"], tier["use_neighbors"], exclude_self=False, use_optical=use_opt,
             )
 
             model = RandomForestRegressor(**rf_settings)

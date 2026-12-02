@@ -99,7 +99,11 @@ def load_gebco_data(gebco_file):
     """
     try:
         with netCDF4.Dataset(gebco_file) as nc:
-            depth_data = nc.variables['elevation'][:]
+            depth_data = np.asarray(nc.variables['elevation'][:], dtype=np.float32)
+            if 'lat' in nc.variables:
+                lat_vals = nc.variables['lat'][:]
+                if len(lat_vals) > 1 and lat_vals[0] < lat_vals[-1]:
+                    depth_data = np.flipud(depth_data)
             return depth_data
     except Exception as e:
         print(f"Failed to load GEBCO data: {e}")

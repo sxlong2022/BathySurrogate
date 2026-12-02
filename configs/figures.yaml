@@ -10,6 +10,7 @@ inputs:
   spatial_folds: intermediate_results/validation/spatial_folds.npz
   sentinel_series: intermediate_results/sentinel_time_series.npy
   gebco_series: intermediate_results/gebco_time_series.npy
+  gebco_nc: GEBCO_Bathymetry/GEBCO_26_Dec_2024_86912dfafafa/gebco_2024_n30.8_s30.62_w122.35_e122.6.nc
   rf_params_full: intermediate_results/model_params/rf_params.npy
   rf_model_full: intermediate_results/model_params/rf_model.joblib
   rf_params_fold: intermediate_results/model_params/rf_params_fold_{fold}.npy
@@ -37,9 +38,9 @@ outputs:
 domain:
   # Bounding box [west, south, east, north] in EPSG:4326
   extent: [122.35, 30.62, 122.60, 30.80]
-  # Side length of the study area in km, used to convert normalized
-  # nearest-neighbour distances to physical distances.
-  roi_side_km: 64.0
+  # Physical dimensions of the study area in km (WGS84 at 30.71N)
+  domain_width_km: 23.948
+  domain_height_km: 19.956
   grid_size: 64
   years: [2018, 2019, 2020, 2021, 2022, 2023]
   # Normalized coordinate binning used to derive 4x4 spatial block identifiers.
@@ -59,9 +60,9 @@ strata:
   # Depth strata boundaries in metres
   shallow_max: 10.0
   intermediate_max: 30.0
-  # Operational distance-to-nearest-sounding regimes in km
-  near_max_km: 1.9
-  transition_max_km: 6.3
+  # Operational distance-to-nearest-sounding regimes in true UTM km
+  near_max_km: 1.0
+  transition_max_km: 2.0
 
 # ---------------------------------------------------------------------------
 # Model registry. Keys must match columns of the OOF prediction table.
@@ -97,6 +98,36 @@ models:
     short_label: S3GM
     color: '#16a085'
     marker: 'o'
+  gebco_raw:
+    label: GEBCO_2024 grid prior (clipped)
+    short_label: GEBCO (64x64)
+    color: '#2ecc71'
+    marker: v
+  gebco_nc:
+    label: GEBCO_2024 native prior (clipped)
+    short_label: GEBCO (native)
+    color: '#27ae60'
+    marker: v
+  gebco_lin:
+    label: Linearly calibrated GEBCO
+    short_label: Linear(GEBCO)
+    color: '#1abc9c'
+    marker: P
+  rf_no_opt:
+    label: Prior+Spatial RF (no optical, 5 features)
+    short_label: RF (no optical)
+    color: '#34495e'
+    marker: D
+  res_rf_no_opt:
+    label: Residual RF (no optical, 5 features)
+    short_label: Residual RF (no opt)
+    color: '#16a085'
+    marker: 'h'
+  res_rf_opt:
+    label: Residual RF (with optical, 12 features)
+    short_label: Residual RF (12 feat)
+    color: '#2980b9'
+    marker: 'X'
 
 # ---------------------------------------------------------------------------
 # Ablation ladder definition. Each tier lists the feature groups it enables.
@@ -134,6 +165,20 @@ ablation:
       use_coords: true
       use_neighbors: true
       ssot_column: rf_enh
+    - name: Prior+Coord+NN
+      n_features: 5
+      use_optical: false
+      use_gebco: true
+      use_coords: true
+      use_neighbors: true
+      ssot_column: rf_no_opt
+    - name: Res. RF (no opt)
+      n_features: 5
+      use_optical: false
+      use_gebco: true
+      use_coords: true
+      use_neighbors: true
+      ssot_column: res_rf_no_opt
 
 # ---------------------------------------------------------------------------
 # Random Forest settings reused by the ablation experiment
@@ -192,17 +237,26 @@ block_sensitivity:
       label: 4x4 blocks
     - key: 6x6
       label: 6x6 blocks
-  models: [lyzenga, idw, rf_enh]
+  models: [lyzenga, rf_old, idw, rf_enh, rf_no_opt, gebco_lin]
   table:
     lyzenga:
-      4x4: {r2: -0.239, corr: -0.050, rmse: 14.23, mae: 10.61}
-      6x6: {r2: -0.251, corr: -0.048, rmse: 14.30, mae: 10.68}
+      4x4: {r2: -0.045, corr: -0.153, rmse: 13.22, mae: 9.87}
+      6x6: {r2: -0.043, corr: -0.132, rmse: 13.21, mae: 9.86}
+    rf_old:
+      4x4: {r2: -0.331, corr: -0.164, rmse: 14.93, mae: 11.09}
+      6x6: {r2: -0.322, corr: -0.143, rmse: 14.88, mae: 11.16}
     idw:
-      4x4: {r2: 0.447, corr: 0.670, rmse: 9.51, mae: 6.73}
-      6x6: {r2: 0.386, corr: 0.635, rmse: 10.02, mae: 7.15}
+      4x4: {r2: 0.434, corr: 0.662, rmse: 9.73, mae: 6.66}
+      6x6: {r2: 0.234, corr: 0.557, rmse: 11.32, mae: 7.99}
     rf_enh:
-      4x4: {r2: 0.483, corr: 0.706, rmse: 9.19, mae: 6.61}
-      6x6: {r2: 0.478, corr: 0.701, rmse: 9.24, mae: 6.64}
+      4x4: {r2: 0.636, corr: 0.809, rmse: 7.80, mae: 5.29}
+      6x6: {r2: 0.402, corr: 0.664, rmse: 10.00, mae: 6.67}
+    rf_no_opt:
+      4x4: {r2: 0.677, corr: 0.825, rmse: 7.35, mae: 4.89}
+      6x6: {r2: 0.412, corr: 0.685, rmse: 9.92, mae: 6.37}
+    gebco_lin:
+      4x4: {r2: 0.639, corr: 0.800, rmse: 7.77, mae: 4.82}
+      6x6: {r2: 0.618, corr: 0.787, rmse: 7.99, mae: 5.00}
   bootstrap_resamples: 10000
   bootstrap_seed: 42
   # Minimum samples per distance bin before a bin is plotted

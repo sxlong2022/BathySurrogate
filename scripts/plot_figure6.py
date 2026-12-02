@@ -27,7 +27,7 @@ from _common import (apply_style, distance_km, load_config, model_style,
                      report, require_file, resolve_input, save_figure)
 
 #: Models drawn in both panels, in legend order.
-PANEL_MODELS = ["rf_enh", "idw", "rf_old", "lyzenga"]
+PANEL_MODELS = ["gebco_lin", "rf_no_opt", "rf_enh", "idw", "rf_old"]
 
 
 def main() -> int:
@@ -45,7 +45,7 @@ def main() -> int:
 
     strata = config["strata"]
     true_depth = table["true_depth"].values
-    distance = distance_km(config, table["nn_dist"].values)
+    distance = table["nn_dist_km"].values if "nn_dist_km" in table.columns else distance_km(config, table["nn_dist"].values)
 
     shallow_max = float(strata["shallow_max"])
     intermediate_max = float(strata["intermediate_max"])
@@ -65,30 +65,35 @@ def main() -> int:
     # --- Panel (a): Depth strata ---
     ax = axes[0]
     positions = np.arange(len(depth_masks))
-    width = 0.20
-    offsets = np.linspace(-1.5, 1.5, len(PANEL_MODELS)) * width
+    width = 0.14
+    offsets = (np.arange(len(PANEL_MODELS)) - (len(PANEL_MODELS) - 1) / 2.0) * width
 
+    max_mae = 0.0
     for offset, key in zip(offsets, PANEL_MODELS):
         entry = model_style(config, key)
-        values = [float(np.mean(np.abs(table[key].values[mask] - true_depth[mask])))
-                  for mask, _ in depth_masks]
-        bars = ax.bar(positions + offset, values, width, color=entry["color"],
+        preds = np.asarray(table[key].values, dtype=float)
+        values = []
+        for mask, _ in depth_masks:
+            valid = mask & np.isfinite(preds) & np.isfinite(true_depth)
+            mae_val = float(np.mean(np.abs(preds[valid] - true_depth[valid]))) if np.any(valid) else float("nan")
+            values.append(mae_val)
+            if np.isfinite(mae_val):
+                max_mae = max(max_mae, mae_val)
+        bars = ax.bar(positions + offset, np.nan_to_num(values, nan=0.0), width, color=entry["color"],
                       edgecolor="black", linewidth=0.6, zorder=3)
-        for bar in bars:
-            ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height(),
-                    f"{bar.get_height():.1f}", ha="center", va="bottom",
-                    fontsize=6.2)
+        for bar, mae_val in zip(bars, values):
+            if np.isfinite(mae_val):
+                ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height(),
+                        f"{mae_val:.1f}", ha="center", va="bottom", fontsize=6.2)
+            else:
+                bar.set_alpha(0.0)
         print(f"{key:<10} depth strata MAE (m): "
-              + ", ".join(f"{value:.2f}" for value in values))
+              + ", ".join(f"{value:.2f}" if np.isfinite(value) else "N/A" for value in values))
 
     ax.set_ylabel(r"Mean absolute error ($\mathrm{MAE}$) (m)")
     ax.set_xticks(positions)
     ax.set_xticklabels([label for _, label in depth_masks])
-    ax.set_ylim(0, float(max(
-        np.mean(np.abs(table[key].values[mask] - true_depth[mask]))
-        for key in PANEL_MODELS for mask, _ in depth_masks
-    )) * 1.20)
-    ax.grid(axis="y", linestyle=":", zorder=1)
+    ax.set_ylim(0, max(max_mae * 1.20, 1.0))
     ax.text(0.03, 0.94, "(a)", transform=ax.transAxes, fontsize=10,
             fontweight="bold", va="top", ha="left")
 
@@ -132,7 +137,7 @@ def main() -> int:
     regime_headers = [
         (near_max / 2, "Near regime\nIDW favored", "#1e8449"),
         ((near_max + transition_max) / 2, "Transition regime\nComparable", "#b7950b"),
-        ((transition_max + upper) / 2, "Far regime\nSurrogate dominance", "#1b4f72"),
+        ((transition_max + upper) / 2, "Far regime\nPrior-anchored", "#1b4f72"),
     ]
     for position, text, color in regime_headers:
         ax.text(position / upper, 1.02, text, ha="center", va="bottom",

@@ -249,15 +249,21 @@ def stage1_5_model_training(sentinel_time_series):
         # 1. Ensure and load spatially blocked fold partitions
         folds_path = 'intermediate_results/validation/spatial_folds.npz'
         if not os.path.exists(folds_path):
-            os.makedirs(os.path.dirname(folds_path), exist_ok=True)
-            logger.info("Spatial folds not found, generating new blocked 5-fold partitions...")
-            preprocessor.generate_spatial_folds(n_splits=5, seed=2026)
+            raise FileNotFoundError(f"Spatial folds file not found: {folds_path}")
             
         folds_data = np.load(folds_path)
         all_coords = folds_data['coordinates']
         all_depths = folds_data['depths']
         fold_ids = folds_data['fold_ids']
-        
+        chart_ref = preprocessor.get_sparse_points()
+        if (all_coords.shape != chart_ref['coordinates'].shape
+                or not np.allclose(all_coords, chart_ref['coordinates'], atol=1e-4)
+                or all_depths.shape != chart_ref['depths'].shape
+                or not np.allclose(all_depths, chart_ref['depths'], atol=1e-4)):
+            raise ValueError(
+                "Stale or mismatched spatial_folds.npz detected (expected deduplicated North-up coordinates and depths). "
+                "Regenerate spatial_folds.npz before running stage 1.5."
+            )
         # Extract optical features for all sounding locations
         t = -1  # Latest time frame (2023)
         blue = sentinel_time_series['blue'][t]
@@ -367,7 +373,8 @@ def stage1_8_model_validation(sentinel_time_series, gebco_time_series=None):
         for t, year in enumerate(years):
             blue = sentinel_time_series['blue'][t]
             green = sentinel_time_series['green'][t]
-            depth = classic_models.predict_rf(blue, green)
+            gb = gebco_time_series[t] if gebco_time_series is not None else None
+            depth = classic_models.predict_rf(blue, green, gebco_band=gb)
             depths.append(depth)
             logger.info(f"Completed prediction for year {year}")
         
@@ -404,19 +411,22 @@ def stage1_8_model_validation(sentinel_time_series, gebco_time_series=None):
             test_depths = all_depths[fold_mask]
             test_indices = np.where(fold_mask)[0]
             
-            # Predict on Fold k test soundings
-            fold_pred_map = fold_classic.predict_rf(blue_2023, green_2023, gebco_band=gebco_time_series[t_latest])
-            
-            for idx_in_test, (y, x) in enumerate(test_coords):
-                y_idx = int(y * (H_rf - 1))
-                x_idx = int(x * (W_rf - 1))
-                if 0 <= y_idx < H_rf and 0 <= x_idx < W_rf:
-                    pred_val = fold_pred_map[y_idx, x_idx]
-                    if np.isfinite(pred_val) and pred_val > 0:
-                        predicted_values_oof.append(pred_val)
-                        true_depths_oof.append(test_depths[idx_in_test])
-                        point_ids_oof.append(test_indices[idx_in_test])
-                        
+            # Predict on Fold k test soundings (continuous coordinates + bilinear GEBCO sampling)
+            test_blue = np.array([blue_2023[max(min(int(y * (H_rf - 1)), H_rf - 1), 0), max(min(int(x * (W_rf - 1)), W_rf - 1), 0)] for y, x in test_coords])
+            test_green = np.array([green_2023[max(min(int(y * (H_rf - 1)), H_rf - 1), 0), max(min(int(x * (W_rf - 1)), W_rf - 1), 0)] for y, x in test_coords])
+            valid_opt = np.isfinite(test_blue) & np.isfinite(test_green) & (test_blue > 0) & (test_green > 0)
+            gb_latest = gebco_time_series[t_latest] if gebco_time_series is not None else None
+            preds_k = np.full(len(test_coords), np.nan, dtype=float)
+            if np.any(valid_opt):
+                preds_k[valid_opt] = fold_classic.predict_rf_points(
+                    test_blue[valid_opt], test_green[valid_opt],
+                    gebco_band=gb_latest, coords=test_coords[valid_opt],
+                )
+            for idx_in_test, pred_val in enumerate(preds_k):
+                if np.isfinite(pred_val) and pred_val > 0:
+                    predicted_values_oof.append(float(pred_val))
+                    true_depths_oof.append(test_depths[idx_in_test])
+                    point_ids_oof.append(test_indices[idx_in_test])
         predicted_values_oof = np.array(predicted_values_oof)
         true_depths_oof = np.array(true_depths_oof)
         point_ids_oof = np.array(point_ids_oof)
@@ -524,7 +534,7 @@ def create_time_series_plot(depths, years, model_name, output_dir, land_mask_arr
                  # Convert normalized [0,1] coordinates (y, x) to plot coordinates (lon, lat)
                  min_lon, max_lon, min_lat, max_lat = extent
                  plot_lon = min_lon + chart_coords[:, 1] * (max_lon - min_lon)
-                 plot_lat = min_lat + chart_coords[:, 0] * (max_lat - min_lat)
+                 plot_lat = max_lat - chart_coords[:, 0] * (max_lat - min_lat)
  
                  # Plot points as small open circles (thinner edge)
                  ax.scatter(plot_lon, plot_lat, s=8, facecolors='none', edgecolors='white', linewidths=0.4, alpha=0.9, label='Chart Points')

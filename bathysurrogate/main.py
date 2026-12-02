@@ -106,7 +106,7 @@ class HybridBathymetrySystem:
             )
             
             # 2. Use classic model for prediction
-            classic_results = self.classic_models.predict(processed_data['sentinel'], 'rf')
+            classic_results = self.classic_models.predict(processed_data['sentinel'], 'rf', gebco_data=gebco_data)
             
             # 3. Normalize classic model prediction results
             normalized_classic, classic_stats = self.preprocessor._normalize_data(

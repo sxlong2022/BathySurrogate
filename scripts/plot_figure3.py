@@ -71,24 +71,24 @@ def main() -> int:
         print(f"  {name:<12} R2 {r2:+.3f} | RMSE {rmse:5.2f} m | MAE {mae:5.2f} m")
 
     # A muted-to-dark ramp conveys the progression along the ladder.
-    palette = ["#7f8c8d", "#2980b9", "#16a085", "#d35400", "#2c3e50"]
+    palette = ["#7f8c8d", "#2980b9", "#16a085", "#d35400", "#c0392b", "#2c3e50", "#27ae60"]
     bar_colors = palette[: len(names)]
 
     positions = np.arange(len(names))
 
-    fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.75))
-    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.26, top=0.88, wspace=0.36)
+    fig, axes = plt.subplots(1, 3, figsize=(8.4, 2.95))
+    fig.subplots_adjust(left=0.07, right=0.98, bottom=0.28, top=0.88, wspace=0.34)
 
     # --- Panel (a): R2 progression ---
     ax = axes[0]
-    bars = ax.bar(positions, r2_values, color=bar_colors, width=0.55,
+    bars = ax.bar(positions, r2_values, color=bar_colors, width=0.58,
                   edgecolor="black", linewidth=0.6, zorder=3)
     ax.axhline(0, color="#c0392b", linestyle="--", linewidth=0.8,
                zorder=2, alpha=0.85)
     ax.set_ylabel(r"Coefficient of determination ($\mathrm{R}^2$)")
     ax.set_xticks(positions)
-    ax.set_xticklabels(labels, rotation=30, ha="right", rotation_mode="anchor")
-    ax.set_ylim(-0.40, 0.75)
+    ax.set_xticklabels(labels, rotation=32, ha="right", rotation_mode="anchor")
+    ax.set_ylim(-0.45, 0.85)
     ax.grid(axis="y", linestyle=":", zorder=1)
 
     for bar, value in zip(bars, r2_values):

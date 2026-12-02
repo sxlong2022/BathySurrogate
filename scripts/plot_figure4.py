@@ -24,8 +24,8 @@ from _common import (apply_style, calc_metrics, load_config, model_style,
                      report, require_file, resolve_input, save_figure)
 
 #: Models shown in Figure 4, in panel order.
-PANEL_MODELS = ["lyzenga", "idw", "rf_old", "rf_enh"]
-PANEL_TAGS = ["(a)", "(b)", "(c)", "(d)"]
+PANEL_MODELS = ["lyzenga", "rf_old", "idw", "rf_enh", "rf_no_opt", "gebco_lin"]
+PANEL_TAGS = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)"]
 
 
 def main() -> int:
@@ -43,9 +43,9 @@ def main() -> int:
     limit = float(config["domain"]["scatter_limit"])
     true_depth = table["true_depth"].values
 
-    fig, axes = plt.subplots(2, 2, figsize=(6.8, 6.0))
-    fig.subplots_adjust(left=0.09, right=0.96, bottom=0.09, top=0.95,
-                        wspace=0.25, hspace=0.30)
+    fig, axes = plt.subplots(2, 3, figsize=(9.6, 5.8))
+    fig.subplots_adjust(left=0.07, right=0.98, bottom=0.09, top=0.94,
+                        wspace=0.28, hspace=0.32)
 
     reference = np.linspace(0, limit, 100)
 

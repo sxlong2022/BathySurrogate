@@ -27,13 +27,9 @@ from _common import (apply_style, block_mae, bootstrap_mean_ci, load_config,
                      save_figure)
 
 #: Reference model that every difference is measured against.
-REFERENCE_MODEL = "rf_enh"
-
-#: Models drawn in panel (a), in marker order.
-DUMBBELL_MODELS = ["rf_old", "idw", "rf_enh"]
-
-#: Models compared against the reference in panel (b).
-COMPARISON_MODELS = ["rf_old", "lyzenga", "idw"]
+REFERENCE_MODEL = "rf_no_opt"
+DUMBBELL_MODELS = ["rf_old", "idw", "rf_enh", "rf_no_opt"]
+COMPARISON_MODELS = ["rf_old", "lyzenga", "idw", "rf_enh"]
 
 
 def main() -> int:
@@ -74,7 +70,7 @@ def main() -> int:
                 [block_curves["rf_enh"][index], block_curves["rf_old"][index]],
                 color="#95a5a6", linewidth=1.0, linestyle=":", zorder=1)
 
-    marker_sizes = {"rf_old": 32, "idw": 30, "rf_enh": 36}
+    marker_sizes = {"rf_old": 30, "idw": 30, "rf_enh": 32, "rf_no_opt": 34}
     for key in DUMBBELL_MODELS:
         entry = model_style(config, key)
         ax.scatter(positions, block_curves[key], color=entry["color"],

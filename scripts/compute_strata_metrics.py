@@ -22,7 +22,7 @@ from _common import (calc_metrics, distance_km, load_config, model_style,
                      require_file, resolve_input)
 
 #: Models reported in both stratification tables.
-MODEL_KEYS = ["rf_enh", "idw", "rf_old", "lyzenga"]
+MODEL_KEYS = ["gebco_nc", "gebco_lin", "res_rf_no_opt", "rf_no_opt", "rf_enh", "idw", "rf_old", "lyzenga"]
 
 
 def print_table(title: str, strata: list, table: pd.DataFrame,
@@ -64,7 +64,7 @@ def main() -> int:
     ))
 
     true_depth = table["true_depth"].values
-    distance = distance_km(config, table["nn_dist"].values)
+    distance = table["nn_dist_km"].values if "nn_dist_km" in table.columns else distance_km(config, table["nn_dist"].values)
 
     strata_config = config["strata"]
     shallow_max = float(strata_config["shallow_max"])
