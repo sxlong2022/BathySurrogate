@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# noqa: SIZE_OK - single-entry installation smoke test required by the release workflow
 """
 Quick Test Script for BathySurrogate
 
@@ -9,6 +10,7 @@ is correctly installed and configured. It tests:
 3. Basic Random Forest surrogate functionality (training & prediction)
 4. YAML configuration file loading and validation
 5. S3GM model wrapper configuration initialization
+6. ECSS diagnostic module exports and synthetic geostatistics, spatial, and optical checks
 
 Usage:
     python tests/quick_test.py
@@ -261,6 +263,88 @@ def test_s3gm_wrapper():
         print_test("S3GM Wrapper", False, str(e))
         return False
 
+
+def test_ecss_diagnostics():
+    """Test 6: Verify ECSS diagnostic exports and synthetic smoke workflows."""
+    print_header("Test 6: ECSS Diagnostic Modules")
+    passed = True
+
+    try:
+        import numpy as np
+        import bathysurrogate
+        from bathysurrogate import geostatistics, optical_diagnostics, spatial_diagnostics
+
+        modules = {
+            "geostatistics": geostatistics,
+            "spatial_diagnostics": spatial_diagnostics,
+            "optical_diagnostics": optical_diagnostics,
+        }
+        missing = [name for name, module in modules.items()
+                   if name not in bathysurrogate.__all__
+                   or getattr(bathysurrogate, name, None) is not module]
+        if missing:
+            print_test("Public diagnostic exports", False, f"Missing or incorrect: {missing}")
+            return False
+        print_test("Public diagnostic exports", True, ", ".join(modules))
+    except (ImportError, AttributeError) as exc:
+        print_test("Public diagnostic exports", False, str(exc))
+        return False
+
+    try:
+        train_km = np.array([[0.0, 0.0], [2.0, 0.0], [0.0, 2.0],
+                             [2.0, 2.0], [1.0, 0.5]])
+        train_y = np.array([1.0, 2.0, 1.5, 3.0, 2.2])
+        vario = geostatistics.VariogramModel("spherical", 0.1, 2.0, 5.0, 0.1 / 2.1, 0.0)
+        pred, variance = geostatistics.ordinary_kriging_predict(train_km, train_y, train_km, vario)
+        valid = (pred.shape == train_y.shape and np.allclose(pred, train_y, atol=1e-6)
+                 and np.all(np.isfinite(variance)))
+        print_test("Geostatistics smoke check", valid, "ordinary kriging interpolates synthetic soundings")
+        passed = passed and valid
+    except (ValueError, TypeError, RuntimeError, ArithmeticError) as exc:
+        print_test("Geostatistics smoke check", False, str(exc))
+        passed = False
+
+    try:
+        rng = np.random.default_rng(42)
+        train_x = rng.normal(size=(60, 3))
+        query_x = np.vstack([train_x[:5], np.full((1, 3), 20.0)])
+        aoa = spatial_diagnostics.compute_aoa_dissimilarity(train_x, query_x)
+        y_pred = np.zeros(30)
+        y_true = np.arange(1.0, 31.0)
+        fold_ids = np.repeat(np.arange(5), 6)
+        conformal = spatial_diagnostics.block_aware_conformal_uq(
+            y_true, y_pred, fold_ids, fold_ids, alpha=0.10)
+        valid = (aoa["in_aoa"].shape == (6,) and not aoa["in_aoa"][-1]
+                 and conformal["lower"].shape == (30,)
+                 and np.isfinite(conformal["mean_width"]) and conformal["mean_width"] > 0.0)
+        print_test("Spatial diagnostics smoke check", valid, "AOA screening and blocked conformal intervals")
+        passed = passed and valid
+    except (ValueError, TypeError, RuntimeError, ArithmeticError) as exc:
+        print_test("Spatial diagnostics smoke check", False, str(exc))
+        passed = False
+
+    try:
+        bands = {
+            "B2": np.array([0.04, 0.08, 0.09]),
+            "B3": np.array([0.05, 0.10, 0.12]),
+            "B4": np.array([0.02, 0.05, 0.12]),
+            "B5": np.array([0.01, 0.04, 0.11]),
+            "B8A": np.array([0.005, 0.02, 0.04]),
+            "B11": np.array([0.002, 0.01, 0.02]),
+        }
+        proxies = optical_diagnostics.compute_spm_proxies(bands)
+        summary = optical_diagnostics.summarize_spm_proxies(bands)
+        matrix, names = optical_diagnostics.build_optical_feature_matrix(bands, "full_spectrum")
+        valid = (np.isclose(proxies["B4_B3"][0], 0.4)
+                 and np.isclose(summary.odw_fraction_b5, 2.0 / 3.0)
+                 and matrix.shape == (3, 13) and len(names) == 13)
+        print_test("Optical diagnostics smoke check", valid, "SPM proxies, ODW fraction, and full-spectrum features")
+        passed = passed and valid
+    except (ValueError, TypeError, RuntimeError, ArithmeticError) as exc:
+        print_test("Optical diagnostics smoke check", False, str(exc))
+        passed = False
+
+    return passed
 def main():
     """Run all tests"""
     print("\n" + "="*60)
@@ -277,6 +361,7 @@ def main():
     results.append(("Random Forest", test_random_forest()))
     results.append(("Configuration Loading", test_config_loading()))
     results.append(("S3GM Wrapper", test_s3gm_wrapper()))
+    results.append(("ECSS Diagnostics", test_ecss_diagnostics()))
     
     # Summary
     print_header("Test Summary")

@@ -194,7 +194,7 @@ rf:
   n_jobs: -1
 
 # ---------------------------------------------------------------------------
-# Publication styling (Elsevier EMS single-column layout)
+# Publication styling (Elsevier ECSS layout)
 # ---------------------------------------------------------------------------
 style:
   font_family: serif
@@ -223,7 +223,7 @@ analysis:
   distance_bins: 16
 
 # ---------------------------------------------------------------------------
-# Spatial block geometry sensitivity (Table S3).
+# Spatial block geometry sensitivity (ECSS validation diagnostics).
 #
 # These are the published sensitivity values. Regenerate them with
 # scripts/compute_block_sensitivity.py, which writes

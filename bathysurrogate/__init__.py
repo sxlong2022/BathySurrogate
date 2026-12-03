@@ -11,6 +11,7 @@ from .classic_models import ClassicModels
 from .s3gm_wrapper import S3GMWrapper
 from .main import HybridBathymetrySystem
 from .gpu_memory import GPUMemoryManager
+from . import geostatistics, spatial_diagnostics, optical_diagnostics
 
 __all__ = [
     'HybridBathymetrySystem',
@@ -21,5 +22,8 @@ __all__ = [
     'DataPreprocessor',
     'ClassicModels',
     'S3GMWrapper',
-    'GPUMemoryManager'
+    'GPUMemoryManager',
+    'geostatistics',
+    'spatial_diagnostics',
+    'optical_diagnostics'
 ]

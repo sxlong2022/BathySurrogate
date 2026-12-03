@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-BathySurrogate: An Open-Source, Chart-Conditioned Geospatial Surrogate Framework for Coastal Bathymetry
+BathySurrogate: Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry
+ECSS Pipeline Execution Script
 Pipeline Execution Script
 
 Usage:
@@ -62,7 +63,7 @@ def setup_logging():
 
 def parse_args():
     """Parse command line arguments."""
-    parser = argparse.ArgumentParser(description='BathySurrogate: Environmental Surrogate Computational Framework')
+    parser = argparse.ArgumentParser(description='BathySurrogate: Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry')
     parser.add_argument(
         '--stage',
         type=str,

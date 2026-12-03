@@ -1,263 +1,328 @@
 # BathySurrogate
 
-An Open-Source, Chart-Conditioned Geospatial Surrogate Framework for Coastal Bathymetry via Multi-Source Data Fusion and Spatial Validation.
+Software and analysis pipeline for **Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry**.
+
+- **Journal:** *Estuarine, Coastal and Shelf Science* (2026, Under Review)
+- **Repository:** https://github.com/sxlong2022/BathySurrogate
+- **Corresponding author:** Xiaolong Song, `xlsong@tju.edu.cn`
 
 ## Overview
 
-**BathySurrogate** is an open-source, modular Python computational framework designed for coastal bathymetric estimation under severe data sparsity in turbid and complex waters. It implements a chart-conditioned geospatial surrogate paradigm--coupling multi-temporal Sentinel-2 optical composites, GEBCO global bathymetric priors, and sparse in-situ nautical chart soundings--evaluated through a leakage-controlled Spatially Blocked 5-Fold Cross-Validation protocol.
+BathySurrogate is an open-source Python framework for bathymetric diagnosis and reconstruction in turbid coastal archipelagos. The ECSS study evaluates 19 geostatistical, optical, terrain, and generative models against 447 independent nautical chart soundings in the Shengsi Archipelago, Changjiang Estuary (`122.35–122.60°E`, `30.62–30.80°N`).
 
-The framework features a 12-feature Enhanced Random Forest surrogate engine as its primary operational predictor, alongside an inverse score-based generative diffusion model (S³GM) with guided Diffusion Posterior Sampling (DPS) for conditional spatio-temporal reconstruction and uncertainty analysis.
+The pipeline combines Sentinel-2 Level-2A optical composites, GEBCO 2019–2024 priors, native 15-arcsec terrain diagnostics, spatially blocked cross-validation, buffered leave-one-out evaluation, Area of Applicability analysis, and conditional conformal uncertainty quantification. The S³GM generative model provides a diagnostic environmental surrogate conditioned within observational bounds.
 
-## Highlights
+## Verified ECSS Findings
 
-- **Modular Software Design**: Implements Strategy, Factory, and Pipeline architectural design patterns with externalized YAML configuration management.
-- **Leakage-Controlled Spatial Validation**: Enforces Spatially Blocked 5-Fold Cross-Validation (4 × 4 spatial grid) ensuring zero spatial autocorrelation leakage between training and evaluation splits in the Random Forest surrogate benchmark.
-- **Enhanced Surrogate Modeling**: Integrates 12 domain-specific features (spectral bands, band ratios, log transforms, spatial coordinates, GEBCO bathymetric priors, and nearest-neighbor sounding distances/depths) achieving pooled Out-of-Fold (OOF) R² = 0.483, Pearson r = 0.706, RMSE = 9.19 m, MAE = 6.61 m, and a range-normalized nRMSE = 12.61%.
-- **High-Performance Computation**: Low computational complexity (O(S × N × C²)), processing annual decadal mapping workflows in seconds on standard CPUs and minutes on consumer GPUs (NVIDIA RTX 2060, 6GB VRAM).
-- **FAIR4RS Compliance**: Adheres strictly to Findable, Accessible, Interoperable, and Reusable software standards with comprehensive test suites, metadata (`CITATION.cff`), and pinned environment definitions (`environment.yml`).
+- **Optical negative transfer:** 96% of sounding sites remain optically deep ($R_{\mathrm{rs}}(705\,\mathrm{nm}) > 0.025$) in the clearest-decile Sentinel-2 L2A composites. KSG conditional mutual information shows negligible Blue–Green signal beyond GEBCO ($I_{\mathrm{KSG}} = 0.005\text{--}0.011\,\mathrm{nats}$, $p_{\mathrm{Holm}} \ge 0.46$). Red and Red-Edge bands track suspended sediment plumes.
+- **Native-terrain parity:** Native 15-arcsec terrain Random Forest (`rf_no_opt_native`) reaches $R^2 = 0.783$ and $\mathrm{MAE} = 4.42\,\mathrm{m}$. Regression Kriging (`rk`) reaches $R^2 = 0.785$ and $\mathrm{MAE} = 4.30\,\mathrm{m}$. Both models use no optical bands and outperform `IDW (power = 4)` and downsampled 64 × 64 surrogates.
+- **Prior physics:** GEBCO error decomposition covers 2019–2024 releases, Type Identifier (TID) provenance, vertical datum offset, and sub-grid 15-arcsec slope smoothing.
+- **Spatial validation:** The protocol uses 4 × 4 and 6 × 6 blocking, BLOO buffers of 0.5–3.0 km, and effective sample size $n_{\mathrm{eff}} = 5.4$. The AOA contains 63.3% of soundings and 95.4% of the 150 m water grid.
+- **Conditional conformal UQ:** Three-way nested calibration preserves approximately 90% nominal coverage. Slope-normalized widths reduce flat-shelf $Q_1$ intervals by 32%.
+- **S³GM diagnostic dichotomy:** Conditional anchor fidelity is $R^2 = 0.999$ ($n = 361$). Fold 0 spatial holdout performance is $R^2 = -0.272$, $\mathrm{MAE} = 7.64\,\mathrm{m}$ ($n = 100$).
+
+## Authors and Affiliations
+
+1. **Xiaolong Song** (corresponding author, `xlsong@tju.edu.cn`)
+   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
+   - Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China
+2. **Boliang Liu**
+   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
+3. **Zhong Xiao**
+   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
+4. **Haijue Xu**
+   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
+   - Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China
+5. **Yuchuan Bai**
+   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
+   - Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China
 
 ## System Requirements
 
-### Hardware Requirements
-- **GPU**: NVIDIA GPU with CUDA support and >=6GB VRAM (tested and benchmarked on NVIDIA GeForce RTX 2060, 6GB VRAM)
-- **RAM**: >=16GB system memory
-- **Storage**: >=50GB for raw imagery, intermediate arrays, and cartographic products
+### Hardware
 
-### Software Requirements
-- **Operating System**: Windows (10/11) or Linux (Ubuntu 20.04+)
-- **Python**: 3.9 (benchmarked on 3.9.21)
-- **CUDA**: 11.8 (PyTorch 2.3.1 with CUDA 11.8)
-- **Conda**: Recommended for reproducible environment management
+- GPU with CUDA support and at least 6 GB VRAM. The study used an NVIDIA GeForce RTX 2060 with 6 GB VRAM.
+- Intel Core i9-10900K, 10 cores and 20 threads.
+- 16 GB DDR4 RAM.
+- At least 50 GB storage for imagery, intermediate arrays, and cartographic products.
+
+### Software
+
+- Windows 10 (64-bit) or Linux.
+- Python 3.9.21.
+- PyTorch 2.3.1 with CUDA 11.8.
+- Conda for environment creation.
+
+All local preprocessing, training, cross-validation, sampling, and statistical analyses ran on a single dedicated workstation, while Sentinel-2 L2A archiving and compositing ran on Google Earth Engine.
 
 ## Installation
 
-### Step 1: Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/sxlong2022/BathySurrogate.git
 cd BathySurrogate
 ```
 
-### Step 2: Create Conda Environment
+### 2. Create the environment
 
 ```bash
 conda env create -f environment.yml
 conda activate bathysurrogate
 ```
 
-The `environment.yml` includes all required dependencies:
-- PyTorch 2.3.1 (with CUDA 11.8 acceleration)
-- scikit-learn 1.6.0
-- NumPy 1.24.4, SciPy 1.13.1, pandas 2.0.3
-- Google Earth Engine Python API (`earthengine-api` >= 1.5.5)
-- netCDF4 1.7.2, Matplotlib 3.7.5, PyYAML 6.0.2, Pillow 9.5.0, Joblib 1.4.2, tqdm 4.65.2, einops 0.8.0
+`environment.yml` preserves the pinned Supplementary Material Table S23 environment. It includes Python 3.9.21, PyTorch 2.3.1, CUDA 11.8, NumPy 1.24.4, SciPy 1.13.1, pandas 2.0.3, scikit-learn 1.6.0, netCDF4 1.7.2, Matplotlib 3.7.5, PyYAML 6.0.2, tqdm 4.65.2, joblib 1.4.2, Pillow 9.5.0, `earthengine-api >= 1.5.5`, and `einops >= 0.8.0`.
 
-### Step 3: Verify Installation
+`statsmodels` is resolved by the workstation environment outside the pinned manifest, as documented in Supplementary Material Section F.1 for the quantile-regression fits of Appendix D.9.
 
-Run the automated test suite:
+### 3. Verify the installation
+
+Run both test commands from the repository root:
 
 ```bash
 python tests/quick_test.py
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-All verification checks should report `[PASS]`.
+The quick test reports 6/6 checks. Test 6 verifies the public `geostatistics`, `spatial_diagnostics`, and `optical_diagnostics` exports. It also runs synthetic ordinary kriging, AOA, blocked conformal, SPM proxy, and optical feature-matrix checks.
 
 ## Project Structure
 
-```
-|-- run_bathymetry.py                  # Main CLI entry point for all execution stages
-|-- data_acquisition_preprocessing.py      # Sentinel-2 & GEBCO data acquisition (GEE)
-|-- miwc.py                            # Multi-temporal Image Weighted Composition (MIWC)
-|-- environment.yml                    # Conda environment definition
-|-- CITATION.cff                       # Citation metadata format
-|-- LICENSE                            # MIT License
-|-- tests/
-|   \-- quick_test.py                  # Automated test suite and configuration validator
-|-- bathysurrogate/                    # Core BathySurrogate Python package
-|   |-- __init__.py                    # Package initialization and public API
-|   |-- main.py                        # Hybrid system orchestrator (HybridBathymetrySystem)
-|   |-- classic_models.py              # Operational 12-feature Enhanced Random Forest surrogate & baseline models
-|   |-- preprocessor.py                # Min-Max normalization & spatial blocking partitions
-|   |-- s3gm_wrapper.py                # S³GM generative diffusion model wrapper
-|   |-- s3gm_config.py                 # S³GM hyperparameter dataclass
-|   |-- gpu_memory.py                  # GPU VRAM garbage collection and monitoring
-|   \-- utils.py                       # Spatio-temporal array utilities and validation
-|-- configs/                           # Externalized YAML configuration files
-|   |-- classic_models.yaml            # Random Forest hyperparameters & feature configs
-|   |-- s3gm_default.yaml              # Diffusion SDE, VPSDE, and DPS sampling parameters
-|   \-- figures.yaml                   # Figure pipeline paths, styling, and ablation tiers
-|-- scripts/                           # Reproducible analysis and figure pipeline
-|   |-- _common.py                     # Shared paths, metrics, and publication styling
-|   |-- build_oof_predictions.py       # Builds the out-of-fold SSOT prediction table
-|   |-- build_rf_time_series.py        # Annual surrogate raster stack (2018-2023)
-|   |-- harmonize_ablation_experiment.py  # 12-feature ablation ladder
-|   |-- generate_ablation_data_and_plot.py # Ablation experiment + Figure 3
-|   |-- compute_block_sensitivity.py   # 4x4 vs 6x6 block geometry check (Table S3)
-|   |-- compute_block_wilcoxon.py      # Block-level paired Wilcoxon tests
-|   |-- compute_strata_metrics.py      # Depth and distance stratification tables
-|   |-- compute_temporal_metrics.py    # Year-to-year consistency metrics
-|   |-- plot_figure3.py                # Figure 3  Feature ablation ladder
-|   |-- plot_figure4.py                # Figure 4  Multi-model OOF scatter
-|   |-- plot_figure5.py                # Figure 5  Block-level inference
-|   |-- plot_figure6.py                # Figure 6  Depth and distance strata
-|   |-- plot_figure7.py                # Figure 7  Decadal mapping
-|   |-- plot_figure_s2.py              # Figure S2 S3GM performance dichotomy
-|   |-- plot_figure_s3.py              # Figure S3 Block geometry sensitivity
-|   \-- plot_all_figures.py            # Renders Figures 3-7 and S2-S3
-\-- S3GM/Code/                         # S3GM neural core (adapted from Li et al., 2024)
-    |-- models/                        # U-Net video architecture with RPE
-    |-- sampler/                       # VP-SDE predictor-corrector with DPS guidance
-    \-- trainer/                       # Score matching loss and dataset loaders
+```text
+.
+|-- .gitignore
+|-- bathysurrogate/
+|   |-- __init__.py
+|   |-- classic_models.py
+|   |-- geostatistics.py
+|   |-- gpu_memory.py
+|   |-- main.py
+|   |-- optical_diagnostics.py
+|   |-- preprocessor.py
+|   |-- s3gm_config.py
+|   |-- s3gm_wrapper.py
+|   |-- spatial_diagnostics.py
+|   `-- utils.py
+|-- CITATION.cff
+|-- configs/
+|   |-- classic_models.yaml
+|   |-- figures.yaml
+|   `-- s3gm_default.yaml
+|-- data_acquisition_preprocessing.py
+|-- environment.yml
+|-- LICENSE
+|-- miwc.py
+|-- README.md
+|-- run_bathymetry.py
+|-- S3GM/
+|   `-- Code/
+|       |-- configs/
+|       |   |-- __init__.py
+|       |   `-- config.py
+|       |-- LICENSE
+|       |-- models/
+|       |   |-- __init__.py
+|       |   |-- ema.py
+|       |   |-- fp16_util.py
+|       |   |-- nn.py
+|       |   |-- rpe.py
+|       |   `-- unet_video.py
+|       |-- run.sh
+|       |-- sample_cy.py
+|       |-- sample_kol.py
+|       |-- sampler/
+|       |   |-- __init__.py
+|       |   |-- sample.py
+|       |   |-- sampler.py
+|       |   |-- sde.py
+|       |   `-- utils.py
+|       `-- trainer/
+|           |-- __init__.py
+|           |-- datasets.py
+|           |-- loss.py
+|           |-- train.py
+|           `-- utils.py
+|-- scripts/
+|   |-- _common.py
+|   |-- _e6_helpers.py
+|   |-- build_oof_predictions.py
+|   |-- build_rf_time_series.py
+|   |-- compute_block_sensitivity.py
+|   |-- compute_block_wilcoxon.py
+|   |-- compute_strata_metrics.py
+|   |-- compute_temporal_metrics.py
+|   |-- extract_gee_s2_l2a_multiband.py
+|   |-- generate_ablation_data_and_plot.py
+|   |-- harmonize_ablation_experiment.py
+|   |-- plot_all_figures.py
+|   |-- plot_ecss_pipeline_fig2.py
+|   |-- plot_figure_s2.py
+|   |-- plot_figure_s3.py
+|   |-- plot_figure3.py
+|   |-- plot_figure4.py
+|   |-- plot_figure5.py
+|   |-- plot_figure6.py
+|   |-- plot_figure7.py
+|   |-- plot_stage_a_bathymetry_map.py
+|   |-- plot_stage_a_diagnostics.py
+|   |-- plot_stage_b_optical.py
+|   |-- run_ecss_e0_e4_provenance_physics.py
+|   |-- run_ecss_e1_spatial_leakage.py
+|   |-- run_ecss_e2_e3_e5_geostats_uq.py
+|   |-- run_ecss_e5_conditional_and_map.py
+|   `-- run_ecss_e6_optical_mechanism.py
+`-- tests/
+    |-- quick_test.py
+    |-- test_e6_optical_mechanism.py
+    |-- test_geostatistics.py
+    |-- test_plot_all_figures.py
+    `-- test_spatial_diagnostics.py
 ```
 
-## Quick Start
+## ECSS Reproduction Workflow
 
-### 1. Running the Test Suite
+The following sequence follows Supplementary Material Table S24. All randomness uses seed 42. Run commands from the repository root.
+
+### 1. Environment and tests
 
 ```bash
+conda env create -f environment.yml
+conda activate bathysurrogate
 python tests/quick_test.py
+python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-This verifies:
-1. Core dependency imports (NumPy, PyYAML, PyTorch, scikit-learn, `bathysurrogate`)
-2. CUDA GPU availability and memory detection
-3. Synthetic Random Forest surrogate training and inference
-4. YAML configuration loading and parameter validation
-5. S³GM model wrapper configuration initialization
-
-### 2. Multi-Stage Pipeline Execution
-
-The framework operates via modular CLI stages:
+### 2. Authenticate Earth Engine
 
 ```bash
-# Stage 1: Data Acquisition & Preprocessing (Sentinel-2 MIWC + GEBCO downsampling)
+earthengine authenticate
+```
+
+Set the Google Earth Engine project before Stage 1:
+
+```python
+ee.Initialize(project='YOUR_GEE_PROJECT_ID')
+```
+
+`scripts/extract_gee_s2_l2a_multiband.py` exports the six-band Sentinel-2 L2A composites used by the Stage B optical diagnostics.
+
+### 3. Run the operational pipeline
+
+```bash
 python run_bathymetry.py --stage 1
-
-# Stage 1.5: Surrogate Model Training (Full & 5-Fold Spatially Blocked CV)
 python run_bathymetry.py --stage 1.5
-
-# Stage 1.8: Surrogate Model Out-of-Fold (OOF) Spatial Validation
 python run_bathymetry.py --stage 1.8
-
-# Stage 2: S³GM Spatio-Temporal Generative Diffusion Sampling
 python run_bathymetry.py --stage 2
-
-# Stage 3: Post-processing, Denormalization, and Spatial Visualization
 python run_bathymetry.py --stage 3
-
-# Stage 4: Statistical Significance Analysis (Wilcoxon Signed-Rank Test)
 python run_bathymetry.py --stage 4
-
-# Stage 5: Detailed Performance Stratification Across Depth & Slope Zones
 python run_bathymetry.py --stage 5
 ```
 
-> **Note on Google Earth Engine**: Before running Stage 1, ensure you authenticate and initialize your GEE account:
-> ```python
-> ee.Authenticate()
-> ee.Initialize(project='YOUR_GEE_PROJECT_ID')
-> ```
-
-## Reproducing the Manuscript Figures
-
-The `scripts/` directory regenerates every analysis table and figure from
-stored artefacts. Derived data (`results/`, `intermediate_results/`) is
-excluded from version control. Point the pipeline at an existing data tree
-with an environment variable:
+### 4. Run the ECSS analyses
 
 ```bash
-export BATHYSURROGATE_DATA_ROOT=/path/to/data_tree   # Linux/macOS
-set BATHYSURROGATE_DATA_ROOT=D:\path\to\data_tree     # Windows
+python scripts/run_ecss_e0_e4_provenance_physics.py
+python scripts/run_ecss_e1_spatial_leakage.py
+python scripts/run_ecss_e2_e3_e5_geostats_uq.py
+python scripts/run_ecss_e5_conditional_and_map.py
+python scripts/run_ecss_e6_optical_mechanism.py
+```
+
+### 5. Render the active ECSS figures
+
+```bash
+python scripts/plot_ecss_pipeline_fig2.py
+python scripts/plot_stage_a_diagnostics.py
+python scripts/plot_stage_b_optical.py
+python scripts/plot_stage_a_bathymetry_map.py
+python scripts/plot_figure_s2.py
+```
+
+These five generators produce Figures 2–8 and Figure S1. The unified runner executes the same sequence:
+
+```bash
+python scripts/plot_all_figures.py
+```
+
+Use the archived figure sequence with:
+
+```bash
+python scripts/plot_all_figures.py --legacy
+```
+
+The legacy sequence preserves `plot_figure3.py` through `plot_figure7.py`, followed by `plot_figure_s2.py` and `plot_figure_s3.py`.
+
+## Data Root and Reporting Conventions
+
+Derived data are excluded from version control. Set `BATHYSURROGATE_DATA_ROOT` to use an existing data tree:
+
+```bash
+export BATHYSURROGATE_DATA_ROOT=/path/to/data_tree
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:BATHYSURROGATE_DATA_ROOT = "<data-root>"
 ```
 
 When the variable is unset, the repository root is used.
 
-### 1. Build the Shared Artefacts
-
-```bash
-python scripts/build_oof_predictions.py     # out-of-fold SSOT table
-python scripts/build_rf_time_series.py      # annual surrogate stack
-python scripts/compute_block_sensitivity.py # Table S3 geometry check
-```
-
-### 2. Run the Statistical Analyses
-
-```bash
-python scripts/compute_block_wilcoxon.py    # block-level paired tests
-python scripts/compute_strata_metrics.py    # depth and distance strata
-python scripts/compute_temporal_metrics.py  # year-to-year consistency
-```
-
-### 3. Render the Figures
-
-```bash
-python scripts/generate_ablation_data_and_plot.py  # Figure 3
-python scripts/plot_all_figures.py                # Figures 3-7 and S2-S3
-```
-
-Each figure is written to `results/Figures/<name>/` as a 300 dpi PNG and
-a vector PDF. Figure 1 (study area) and Figure 2 (validation protocol) are
-produced by the cartography stage and a vector editor respectively.
-
-### Reporting Conventions
-
-- All metrics derive from out-of-fold predictions in
-  `results/validation/oof_predictions_all_models.csv`.
-- Statistical inference operates on spatial blocks, never on pixels.
-- The distance metric is written `IDW (power = 4)`. The symbol `p` is
-  reserved for statistical p-values and probability densities.
+- Benchmark metrics derive from out-of-fold predictions in `results/validation/oof_predictions_all_models.csv`.
+- S³GM anchor and grid fidelity are in-sample diagnostics. Fold 0 holdout metrics are spatial out-of-fold diagnostics.
+- Statistical inference uses 16 spatial blocks.
+- The distance metric is written `IDW (power = 4)`. The symbol $p$ is reserved for statistical p-values and probability densities.
+- Full-dataset reconstruction supports cartographic visualization.
 
 ## Configuration
 
+Model hyperparameters and figure settings are externalized in YAML files.
 
-All model hyperparameters and feature engineering settings are externalized into human-readable YAML files:
+### Random Forest configuration
 
-### Random Forest Configuration (`configs/classic_models.yaml`)
+`configs/classic_models.yaml` defines the operational surrogate parameters, including 500 trees, maximum depth 25, square-root feature sampling, and seed 42.
 
-```yaml
-rf_params:
-  model_params:
-    n_estimators: 500
-    max_depth: 25
-    max_features: 'sqrt'
-    random_state: 42
-    n_jobs: -1
-    oob_score: true
-```
+### S³GM configuration
 
-### S³GM Diffusion Configuration (`configs/s3gm_default.yaml`)
+`configs/s3gm_default.yaml` defines the VPSDE and DPS sampling parameters:
 
 ```yaml
 sde_type: 'vpsde'
 beta_min: 0.1
-beta_max: 1000  # VPSDE scaling parameter
+beta_max: 1000
 
 sampling:
-  alpha: 0.1             # DPS data fidelity guidance weight
-  gamma_spatial: 0.1     # Spatial smoothness regularization weight
-  inner_loop: 1          # Langevin corrector steps
-  snr: 0.01              # Signal-to-noise ratio
+  alpha: 0.1
+  gamma_spatial: 0.1
+  inner_loop: 1
+  snr: 0.01
 ```
+
+### Figure configuration
+
+`configs/figures.yaml` defines input contracts, output roots, domain geometry, model labels, ablation tiers, Random Forest settings, ECSS publication styling, and block-sensitivity fallbacks.
 
 ## Citation
 
 If you use BathySurrogate in your research, please cite:
 
 ```bibtex
-@article{song2026bathysurrogate,
-  title={BathySurrogate: An Open-Source, Chart-Conditioned Geospatial Surrogate Framework for Coastal Bathymetry via Multi-Source Data Fusion and Spatial Validation},
+@article{song2026optical,
+  title={Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry},
   author={Song, Xiaolong and Liu, Boliang and Xiao, Zhong and Xu, Haijue and Bai, Yuchuan},
-  journal={Environmental Modelling \& Software},
+  journal={Estuarine, Coastal and Shelf Science},
   year={2026},
   note={Under Review}
 }
 ```
 
+Machine-readable citation metadata is available in `CITATION.cff`.
+
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
 
-## Contact & Issues
+## Contact and Issues
 
-- **GitHub Issues**: https://github.com/sxlong2022/BathySurrogate/issues
-- **Maintainer**: Xiaolong Song (xlsong@tju.edu.cn), Tianjin University
+- GitHub Issues: https://github.com/sxlong2022/BathySurrogate/issues
+- Maintainer: Xiaolong Song, `xlsong@tju.edu.cn`, Tianjin University

@@ -1,25 +1,48 @@
 cff-version: 1.2.0
-title: "BathySurrogate: An Open-Source, Chart-Conditioned Geospatial Surrogate Framework for Coastal Bathymetry via Multi-Source Data Fusion and Spatial Validation"
+title: "Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry"
 message: "If you use this software, please cite it as below."
 type: software
 authors:
   - family-names: Song
     given-names: Xiaolong
     email: xlsong@tju.edu.cn
-    affiliation: Tianjin University
+    affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China; Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China"
   - family-names: Liu
     given-names: Boliang
-    affiliation: Tianjin University
+    affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China"
   - family-names: Xiao
     given-names: Zhong
-    affiliation: Tianjin University
+    affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China"
   - family-names: Xu
     given-names: Haijue
-    affiliation: Tianjin University
+    affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China; Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China"
   - family-names: Bai
     given-names: Yuchuan
-    affiliation: Tianjin University
+    affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China; Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China"
 repository-code: "https://github.com/sxlong2022/BathySurrogate"
 license: MIT
 version: 1.0.0
-date-released: 2026-01-01
+date-released: 2026-12-03
+preferred-citation:
+  type: article
+  title: "Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry"
+  author:
+    - family-names: Song
+      given-names: Xiaolong
+      email: xlsong@tju.edu.cn
+      affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China; Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China"
+    - family-names: Liu
+      given-names: Boliang
+      affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China"
+    - family-names: Xiao
+      given-names: Zhong
+      affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China"
+    - family-names: Xu
+      given-names: Haijue
+      affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China; Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China"
+    - family-names: Bai
+      given-names: Yuchuan
+      affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China; Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China"
+  journal: "Estuarine, Coastal and Shelf Science"
+  year: 2026
+  status: under-review
