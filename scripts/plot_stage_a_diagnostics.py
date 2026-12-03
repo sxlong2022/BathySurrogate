@@ -72,28 +72,29 @@ def plot_fig_a1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     l1 = ax.plot(yrs, r2s, "o-", color="#1b6ca8", lw=2.0, label=r"$R^2$ (left)")
     l2 = ax2.plot(yrs, maes, "s--", color="#c0392b", lw=1.8, label=r"$\mathrm{MAE}$ (right)")
     ax.axvline(2021.5, color="0.45", ls=":", lw=1.2)
-    ax.text(2021.62, min(r2s) + 0.008, "TID 70 grid\ningested (2022)", fontsize=10.2, color="0.2")
+    ax.text(2021.62, min(r2s) + 0.008, "TID 70 grid\ningested (2022)", fontsize=10.0, color="0.2")
     ax.set_ylabel(r"$R^2$")
     ax2.set_ylabel(r"$\mathrm{MAE}$ (m)")
-    ax.set_title("GEBCO Release Stability (2019–2024)")
+    ax.set_title("GEBCO release stability (2019–2024)")
     lines = l1 + l2
     ax.legend(lines, [l.get_label() for l in lines], loc="lower left", frameon=True, fontsize=10.0)
     panel_tag(ax, "(a)", config)
 
     ax = axes[0, 1]
     tid_valid = [r for r in tid if int(r["n"]) > 0]
-    tids = [f"TID {r['tid']}\n(n={r['n']})" for r in tid_valid]
+    tids = [f"TID {r['tid']}\n($n = {r['n']}$)" for r in tid_valid]
     t_mae = [float(r["MAE"]) for r in tid_valid]
     t_bias = [float(r["bias"]) for r in tid_valid]
     x = np.arange(len(tids))
     ax.bar(x - 0.18, t_mae, 0.35, color="#2b5c8f", edgecolor="black", lw=0.6, label="MAE")
     ax.bar(x + 0.18, t_bias, 0.35, color="#e67e22", edgecolor="black", lw=0.6, label="Signed bias")
     ax.axhline(0.0, color="black", lw=0.8)
+    ax.set_ylim(-5.2, 8.2)
     ax.set_xticks(x)
     ax.set_xticklabels(tids, fontsize=10.0)
     ax.set_ylabel("Error (m)")
-    ax.set_title("GEBCO_2024 Error by TID Class")
-    ax.legend(frameon=True, fontsize=10.0)
+    ax.set_title(r"$\mathrm{GEBCO\_2024}$ error by TID class")
+    ax.legend(frameon=True, fontsize=10.0, loc="upper right")
     panel_tag(ax, "(b)", config)
 
     ax = axes[1, 0]
@@ -103,20 +104,20 @@ def plot_fig_a1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ols_r = next(r for r in reg if r["response"] == "abs_gebco_error" and r["method"] == "OLS")
     q90_r = next(r for r in reg if r["response"] == "abs_gebco_error" and r["method"] == "quantile" and float(r["tau"]) == 0.9)
     ax.plot(xg, float(ols_r["intercept_m"]) + float(ols_r["beta_m_per_unit_slope"]) * xg,
-            color="#2980b9", lw=2.0, label=f"OLS ($\\hat{{\\beta}}={float(ols_r['beta_m_per_unit_slope']):.1f}$ m)")
+            color="#2980b9", lw=2.0, label=f"OLS ($\\hat{{\\beta}} = {float(ols_r['beta_m_per_unit_slope']):.1f}$ m)")
     ax.plot(xg, float(q90_r["intercept_m"]) + float(q90_r["beta_m_per_unit_slope"]) * xg,
-            color="#c0392b", lw=2.0, ls="--", label=f"Q90 ($\\hat{{\\beta}}_{{0.9}}={float(q90_r['beta_m_per_unit_slope']):.1f}$ m)")
+            color="#c0392b", lw=2.0, ls="--", label=f"Q90 ($\\hat{{\\beta}}_{{0.9}} = {float(q90_r['beta_m_per_unit_slope']):.1f}$ m)")
     ax.plot(xg, float(ols_r["intercept_m"]) + 129.9 * xg, color="#27ae60", lw=1.6, ls=":",
-            label=r"Theory $\Delta/\sqrt{12}=129.9$ m")
-    ax.set_xlabel(r"Local GEBCO Slope $|\nabla g|$ ($\mathrm{m\,m^{-1}}$)")
-    ax.set_ylabel(r"$|\mathrm{GEBCO}_{2024} - \mathrm{Chart}|$ (m)")
-    ax.set_title(r"Slope-Smoothing Error Scaling ($\rho_s = +0.438$)")
+            label=r"Theory $\Delta/\sqrt{12} = 129.9$ m")
+    ax.set_xlabel(r"Local GEBCO slope $|\nabla g|$ (m m$^{-1}$)")
+    ax.set_ylabel(r"$|\mathrm{GEBCO\_2024} - \mathrm{Chart}|$ (m)")
+    ax.set_title(r"Slope-smoothing error scaling ($\rho_s = +0.438$)")
     ax.legend(frameon=True, fontsize=9.8, loc="upper right")
     panel_tag(ax, "(c)", config)
 
     ax = axes[1, 1]
     dep_valid = [r for r in dep if int(r["n"]) > 0]
-    labels = [f"{r['depth_stratum_m']} m\n(n={r['n']})" for r in dep_valid]
+    labels = [f"{r['depth_stratum_m']} m\n($n = {r['n']}$)" for r in dep_valid]
     biases = [float(r["bias"]) for r in dep_valid]
     d_maes = [float(r["MAE"]) for r in dep_valid]
     xd = np.arange(len(labels))
@@ -125,8 +126,8 @@ def plot_fig_a1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax.axhline(0.0, color="black", lw=0.8)
     ax.set_xticks(xd)
     ax.set_xticklabels(labels, fontsize=10.0)
-    ax.set_ylabel("Error / Bias (m)")
-    ax.set_title("Depth-Strata Bias (LAT–MSL & Trench Smoothing)")
+    ax.set_ylabel("Error / bias (m)")
+    ax.set_title("Depth-strata bias (MSL–LAT and trench smoothing)")
     ax.legend(frameon=True, fontsize=10.0)
     panel_tag(ax, "(d)", config)
 
@@ -144,9 +145,9 @@ def plot_fig_a2(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     models = [("idw", "IDW (power = 4)", "#d95f02", "^-"),
               ("rf_no_opt_native", "RF (no opt, native)", "#1b9e77", "D-"),
               ("rf_enh_native", "RF (enh, native)", "#7570b3", "o--"),
-              ("gebco_lin", "Linear(GEBCO)", "#e7298a", "P-"),
+              ("gebco_lin", "Linear (GEBCO)", "#e7298a", "P-"),
               ("rf_old", "Optical-only RF", "#666666", "s:")]
-    regimes = [("random_5fold", "Rand"), ("2x2", "2x2"), ("3x3", "3x3"), ("4x4", "4x4"), ("6x6", "6x6"), ("8x8", "8x8")]
+    regimes = [("random_5fold", "Random"), ("2x2", "2×2"), ("3x3", "3×3"), ("4x4", "4×4"), ("6x6", "6×6"), ("8x8", "8×8")]
 
     fig, axes = plt.subplots(1, 3, figsize=(10.6, 4.4))
 
@@ -160,7 +161,7 @@ def plot_fig_a2(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax.set_xticklabels([lbl for _, lbl in regimes], fontsize=10.2)
     ax.set_ylim(-0.45, 0.85)
     ax.set_ylabel(r"Out-of-fold $R^2$")
-    ax.set_title("(a) Random vs. Multi-Scale CV")
+    ax.set_title("(a) Random vs. multi-scale CV")
 
     ax = axes[1]
     bufs = sorted({float(r["buffer_km"]) for r in bloo})
@@ -168,12 +169,12 @@ def plot_fig_a2(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
         vals = [float(next(r["r2"] for r in bloo if float(r["buffer_km"]) == b and r["model"] == key)) for b in bufs]
         ax.plot(bufs, vals, fmt, color=color, lw=1.8, markersize=5, label=label)
     ax.axvline(3.626, color="#2c3e50", ls=":", lw=1.4)
-    ax.text(3.78, 0.22, "Depth range\na = 3.63 km", fontsize=10.0, color="#2c3e50")
+    ax.text(3.86, 0.14, "Depth range\n$a = 3.63$ km\n$n_{\\mathrm{eff}} = 60.3$", fontsize=9.8, color="#2c3e50")
     ax.axhline(0.0, color="0.5", lw=0.8, ls="--")
     ax.set_ylim(-0.45, 0.85)
     ax.set_xlabel("Exclusion buffer radius $h$ (km)")
     ax.set_ylabel(r"BLOO $R^2$")
-    ax.set_title("(b) Buffered Leave-One-Out Decay")
+    ax.set_title("(b) Buffered leave-one-out decay")
 
     ax = axes[2]
     di_grid = aoa_grid["rf_no_opt_native_di_grid"]
@@ -182,10 +183,10 @@ def plot_fig_a2(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax.contour(in_aoa.astype(float), levels=[0.5], colors=["#ff4d4d"], linewidths=1.2)
     pooled_no = next(r for r in aoa_sum if r["fold"] == "pooled" and r["model"] == "rf_no_opt_native")
     ax.set_title(f"(c) Meyer–Pebesma AOA ({float(pooled_no['pct_in_aoa']):.1f}% in)\n"
-                 f"MAE in={float(pooled_no['mae_in_aoa']):.2f}m vs out={float(pooled_no['mae_out_aoa']):.2f}m")
+                 f"$\\mathrm{{MAE}}_{{\\mathrm{{in}}}} = {float(pooled_no['mae_in_aoa']):.2f}$ m vs. $\\mathrm{{MAE}}_{{\\mathrm{{out}}}} = {float(pooled_no['mae_out_aoa']):.2f}$ m")
     ax.set_xticks([]); ax.set_yticks([])
     cbar = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
-    cbar.set_label("Dissimilarity Index (DI)", fontsize=10.8)
+    cbar.set_label(r"Dissimilarity index ($\mathrm{DI}$)", fontsize=10.8)
     cbar.ax.tick_params(labelsize=9.8)
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=5, frameon=True, fontsize=10.2, bbox_to_anchor=(0.48, -0.02))
@@ -198,7 +199,7 @@ def plot_fig_a3(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     met = sorted(read_csv_rows(stage_dir / "e2_e3_metrics_summary.csv"), key=lambda r: float(r["R2"]))
     wil = read_csv_rows(stage_dir / "e2_wilcoxon_holm.csv")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 5.5), gridspec_kw={"width_ratios": [1.22, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 5.9), gridspec_kw={"width_ratios": [1.22, 1.0]})
     names = [r["model"] for r in met]
     r2s = [float(r["R2"]) for r in met]
     maes = [float(r["MAE"]) for r in met]
@@ -212,17 +213,25 @@ def plot_fig_a3(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
             colors.append("#e7298a")
         else:
             colors.append("#95a5a6")
+    from matplotlib.patches import Patch
     y = np.arange(len(names))
     ax1.barh(y, r2s, color=colors, edgecolor="black", lw=0.5)
     for yi, r2, mae in zip(y, r2s, maes):
-        ax1.text(max(r2, 0.0) + 0.015, yi, f"{r2:+.3f} ({mae:.2f}m)", va="center", fontsize=9.6)
+        ax1.text(max(r2, 0.0) + 0.015, yi, f"{r2:.3f} ({mae:.2f} m)", va="center", fontsize=9.4)
     ax1.axvline(0.0, color="black", lw=0.8)
     ax1.set_yticks(y)
     ax1.set_yticklabels(names, fontsize=10.0)
     ax1.set_xlim(-0.42, 1.15)
     ax1.set_ylim(-0.7, 19.6)
-    ax1.set_xlabel(r"Canonical 4$\times$4 Blocked OOF $R^2$ (with $\mathrm{MAE}$)")
-    ax1.set_title("19-Model Benchmark Ranking")
+    ax1.set_xlabel(r"Canonical $4\times4$ blocked OOF $R^2$ (with $\mathrm{MAE}$)")
+    ax1.set_title("19-model benchmark ranking")
+    fam_handles = [
+        Patch(facecolor="#1b9e77", edgecolor="black", lw=0.5, label="Native terrain RF (no optics)"),
+        Patch(facecolor="#7570b3", edgecolor="black", lw=0.5, label="Native terrain RF (+ optics)"),
+        Patch(facecolor="#2980b9", edgecolor="black", lw=0.5, label="GEBCO calibration / Kriging"),
+        Patch(facecolor="#e7298a", edgecolor="black", lw=0.5, label="GEBCO prior baseline"),
+        Patch(facecolor="#95a5a6", edgecolor="black", lw=0.5, label="Optical / spatial baseline"),
+    ]
     panel_tag(ax1, "(a)", config)
 
     key_contrasts = wil[:10][::-1]
@@ -233,18 +242,25 @@ def plot_fig_a3(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax2.errorbar(diffs, yw, xerr=[lo, hi], fmt="o", color="#2c3e50", ecolor="#34495e", capsize=3)
     for yi, r in zip(yw, key_contrasts):
         ph = float(r["p_holm"])
-        tag = f"p_H={ph:.3g}" if ph < 0.05 else f"p_H={ph:.2f}"
-        ax2.text(float(r["ci_high"]) + 0.06, yi, tag, va="center", fontsize=9.6)
+        if ph >= 0.995:
+            tag = r"$p_{\mathrm{Holm}} = 1.00$"
+        elif ph < 0.001:
+            coeff, exponent = f"{ph:.2e}".split("e")
+            tag = rf"$p_{{\mathrm{{Holm}}}} = {coeff}\times 10^{{{int(exponent)}}}$"
+        else:
+            tag = f"$p_{{\\mathrm{{Holm}}}} = {ph:.3f}$"
+        ax2.text(float(r["ci_high"]) + 0.06, yi, tag, va="center", fontsize=9.2)
     ax2.axvline(0.0, color="#c0392b", ls="--", lw=1.0)
     ax2.set_yticks(yw)
     ax2.set_yticklabels([r["contrast"] for r in key_contrasts], fontsize=9.8)
-    ax2.set_xlim(-0.7, 5.20)
+    ax2.set_xlim(-0.7, 5.60)
     ax2.set_ylim(-0.6, 10.2)
-    ax2.set_xlabel(r"Block-Level $\Delta\mathrm{MAE}$ (m) [+ favors first model]")
-    ax2.set_title(r"Paired Block Inference ($n=16$, Holm-Adjusted)")
+    ax2.set_xlabel(r"Block-level $\Delta\mathrm{MAE}$ (m) (positive favors first model)")
+    ax2.set_title(r"Paired block inference ($n = 16$, Holm-adjusted)")
     panel_tag(ax2, "(b)", config)
 
-    fig.tight_layout()
+    fig.legend(handles=fam_handles, loc="lower center", ncol=3, frameon=True, fontsize=9.0, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=[0.0, 0.11, 1.0, 1.0])
     save_pair(fig, fig_dir, "Figure_A3_19Model_Benchmark_Deconfounded", config["style"]["savefig_dpi"])
 
 
@@ -252,33 +268,33 @@ def plot_fig_a4(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     """Figure A4: Conformal UQ coverage, width, and Winkler comparison."""
     rows = read_csv_rows(stage_dir / "e5_conformal_uq_summary.csv")
     models = ["gebco_nc", "gebco_lin", "ok", "rk", "rf_no_opt_native"]
-    methods = [("naive_random_conformal", "Naive Random", "#95a5a6"),
-               ("nested_block_conformal", "Nested Block", "#2980b9"),
-               ("nested_grad_norm_conformal", "Nested Slope-Norm", "#1b9e77")]
+    methods = [("naive_random_conformal", "Naive random split", "#95a5a6"),
+               ("nested_block_conformal", "Nested block-aware", "#2980b9"),
+               ("nested_grad_norm_conformal", "Nested slope-normalized", "#1b9e77")]
     x = np.arange(len(models))
     w = 0.26
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 4.6))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.8, 4.7))
     for i, (m_key, m_lbl, color) in enumerate(methods):
         cov = [100.0 * float(next(r["mean_coverage"] for r in rows if r["model"] == m and r["method"] == m_key)) for m in models]
         wid = [float(next(r["mean_width"] for r in rows if r["model"] == m and r["method"] == m_key)) for m in models]
         ax1.bar(x + (i - 1) * w, cov, w, color=color, edgecolor="black", lw=0.6, label=m_lbl)
         bars = ax2.bar(x + (i - 1) * w, wid, w, color=color, edgecolor="black", lw=0.6, label=m_lbl)
         for b, val in zip(bars, wid):
-            ax2.text(b.get_x() + b.get_width() / 2, val + 0.45, f"{val:.1f}", ha="center", va="bottom", fontsize=9.2)
+            ax2.text(b.get_x() + b.get_width() / 2, val + 0.6, f"{val:.1f}", ha="center", va="bottom", fontsize=8.8, rotation=90)
 
     ax1.axhline(90.0, color="#c0392b", ls="--", lw=1.2, label="Nominal 90%")
     ax1.set_ylim(82.0, 96.0)
     ax1.set_xticks(x); ax1.set_xticklabels(models, fontsize=10.2, rotation=16)
-    ax1.set_ylabel("Empirical Coverage (%)")
-    ax1.set_title("(a) Conformal Coverage Stability")
+    ax1.set_ylabel("Empirical coverage (%)")
+    ax1.set_title("(a) Conformal coverage stability")
 
-    ax2.set_ylim(0.0, 41.5)
+    ax2.set_ylim(0.0, 42.5)
     ax2.set_xticks(x); ax2.set_xticklabels(models, fontsize=10.2, rotation=16)
-    ax2.set_ylabel("Mean Interval Width (m)")
-    ax2.set_title(r"(b) Sharpness Gain via $|\nabla g|$ Normalization")
+    ax2.set_ylabel("Mean interval width (m)")
+    ax2.set_title(r"(b) Sharpness gain via $|\nabla g|$ normalization")
     handles, labels = ax1.get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, frameon=True, fontsize=10.4, bbox_to_anchor=(0.5, -0.02))
+    fig.legend(handles, labels, loc="lower center", ncol=4, frameon=True, fontsize=10.0, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=[0.0, 0.09, 1.0, 1.0])
     save_pair(fig, fig_dir, "Figure_A4_Nested_Conformal_UQ", config["style"]["savefig_dpi"])
 

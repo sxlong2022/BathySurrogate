@@ -61,9 +61,9 @@ def main() -> int:
     # Tier 1: Data & Provenance
     _box(
         ax, (0.015, 0.71), 0.305, 0.26,
-        "1. Multi-Source Data\n& Provenance",
+        "1. Multi-source data\nand provenance",
         "• Charts: 8,697 → 447 unique (LAT)\n"
-        "• GEBCO 2019–24 (TID 0/17/40/44/70)\n"
+        "• GEBCO 2019–2024 (TID 0/17/40/44/70)\n"
         "• Sentinel-2 L2A (283 scenes)",
         fc="#eaf2f8", ec="#2471a3",
     )
@@ -71,8 +71,8 @@ def main() -> int:
     # Tier 2: Leakage-Controlled Spatial CV
     _box(
         ax, (0.348, 0.71), 0.304, 0.26,
-        "2. Spatial Blocking &\nZero-Leakage Barrier",
-        "• 4×4 grid (16 blocks, 5 folds)\n"
+        "2. Spatial blocking and\nzero-leakage barrier",
+        "• $4\\times4$ grid (16 blocks, 5 folds)\n"
         "• In-fold fit: drift, variogram, NN\n"
         "• Multi-scale & BLOO (0–5 km)",
         fc="#fef9e7", ec="#b7950b",
@@ -81,10 +81,10 @@ def main() -> int:
     # Tier 3: Native Terrain & Geostatistical Calibration
     _box(
         ax, (0.680, 0.71), 0.305, 0.26,
-        "3. Out-of-Fold\nDiagnostic Synthesis",
-        "• Block Wilcoxon (n = 16) + Holm\n"
-        "• 10,000-boot 95% CIs\n"
-        "• Map decoupled from CV",
+        "3. Out-of-fold\ndiagnostic synthesis",
+        "• Block Wilcoxon ($n = 16$) + Holm\n"
+        "• 10,000-resample bootstrap 95% CIs\n"
+        "• Cartographic map decoupled from CV",
         fc="#eafaf1", ec="#1e8449",
     )
 
@@ -94,28 +94,28 @@ def main() -> int:
     # Middle Diagnostic Streams (3 columns)
     _box(
         ax, (0.015, 0.30), 0.305, 0.33,
-        "Stream A: Optical\nNegative Transfer",
-        "• 10 m S2 (B2–B11) & SPM indices\n"
-        "• ODW screen (B5 > 0.03: 96% p10)\n"
-        "• KSG CMI I(z; X | g) + 300 perms\n"
+        "Stream A: Optical\nnegative transfer",
+        "• 10 m S2 ($B_2$–$B_{11}$) & SPM indices\n"
+        "• ODW screening ($B_5 > 0.03$)\n"
+        "• KSG CMI $I_{\\mathrm{KSG}}(z; X \\mid g)$ + 300 perms\n"
         "• Blocked permutation importance",
         fc="#fdedec", ec="#c0392b",
     )
     _box(
         ax, (0.348, 0.30), 0.304, 0.33,
-        "Stream B: Prior Physics\n& Geostatistics",
+        "Stream B: Prior physics\nand geostatistics",
         "• Native 15\" GEBCO terrain\n"
-        "• 64×64 vs. native confound\n"
+        "• 64×64 vs. native grid confound\n"
         "• OK, RK, UK, GAM, Isotonic\n"
-        "• Slope law vs. Δ/√12 = 129.9 m",
+        "• Slope scaling vs. $\\Delta/\\sqrt{12} = 129.9$ m",
         fc="#ebf5fb", ec="#1f618d",
     )
     _box(
         ax, (0.680, 0.30), 0.305, 0.33,
-        "Stream C: Applicability\n& Conformal UQ",
-        "• Range a = 3.63 km (n_eff = 60.3)\n"
+        "Stream C: Applicability\nand conformal UQ",
+        "• Semivariogram range $a$ & $n_{\\mathrm{eff}}$\n"
         "• Meyer–Pebesma AOA boundary\n"
-        "• 3-way nested conformal (α=0.10)\n"
+        "• Three-way nested conformal ($\\alpha = 0.10$)\n"
         "• Slope-normalized Winkler score",
         fc="#f4ecf7", ec="#7d3c98",
     )
@@ -130,9 +130,9 @@ def main() -> int:
     # Bottom Synthesis Box
     _box(
         ax, (0.04, 0.03), 0.92, 0.19,
-        "Operational Decision & Reporting Contract (All Metrics Strictly Out-of-Fold)",
-        "Prioritize calibrated regional priors (RK / native-terrain RF) over Blue/Green optical fusion in hyper-turbid estuaries;\n"
-        "report n_eff, AOA domain boundaries, TID error classes, and slope-normalized conformal uncertainty intervals.",
+        "Diagnostic output synthesis (all metrics strictly out-of-fold)",
+        "Benchmark 19 optical, geostatistical, and native-terrain surrogates under spatial blocking;\n"
+        "quantify AOA domain boundaries, TID error classes, and slope-normalized conformal intervals.",
         fc="#f2f4f4", ec="#2c3e50",
     )
 

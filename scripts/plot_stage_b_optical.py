@@ -65,17 +65,17 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax = axes[0, 0]
     items = [
         ("rf_opt_bg_2band_2018_2023_med", "Opt-RF BG (Med)", "#c0392b"),
-        ("stumpf_bg_2018_2023_med", "Stumpf B2/B3 (Med)", "#95a5a6"),
-        ("lyzenga_bg_2018_2023_p10", "Lyzenga B2/B3 (p10)", "#7f8c8d"),
-        ("stumpf_gr_2018_2023_p10", "Stumpf B3/B4 (p10)", "#8e44ad"),
-        ("rf_opt_full_spectrum_2018_2023_med", "Opt-RF Full (Med)", "#d35400"),
-        ("rf_opt_full_spectrum_2018_2023_p10", "Opt-RF Full (p10)", "#e67e22"),
-        ("rf_full_spectrum_2018_2023_clear_native", "Prior + Opt-Full (Clear)", "#5dade2"),
+        ("stumpf_bg_2018_2023_med", r"Stumpf $B_2/B_3$ (Med)", "#95a5a6"),
+        ("lyzenga_bg_2018_2023_p10", r"Lyzenga $B_2/B_3$ (p10)", "#7f8c8d"),
+        ("stumpf_gr_2018_2023_p10", r"Stumpf $B_3/B_4$ (p10)", "#8e44ad"),
+        ("rf_opt_full_spectrum_2018_2023_med", "Opt-RF full (Med)", "#d35400"),
+        ("rf_opt_full_spectrum_2018_2023_p10", "Opt-RF full (p10)", "#e67e22"),
+        ("rf_full_spectrum_2018_2023_clear_native", "Prior + Opt-full (Clear)", "#5dade2"),
         ("rf_bg_2band_2018_2023_p10_native", "Prior + Opt-BG (p10)", "#3498db"),
-        ("rf_full_spectrum_2018_2023_p10_native", "Prior + Opt-Full (p10)", "#2980b9"),
-        ("rf_no_opt_native", "Prior Terrain (No Opt)", "#2c3e50"),
+        ("rf_full_spectrum_2018_2023_p10_native", "Prior + Opt-full (p10)", "#2980b9"),
+        ("rf_no_opt_native", "Prior terrain (no opt)", "#2c3e50"),
         ("rf_red_nir_spm_2018_2023_p10_native", "Prior + Red/NIR (p10)", "#1b6ca8"),
-        ("res_rf_full_spectrum_2018_2023_p10_native", "Residual RF + Full (p10)", "#16a085"),
+        ("res_rf_full_spectrum_2018_2023_p10_native", "Residual RF + full (p10)", "#16a085"),
     ]
     y_pos = np.arange(len(items))
     r2_vals = [float(bench[k]["R2"]) for k, _, _ in items]
@@ -86,12 +86,12 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax.axhline(5.5, color="0.45", ls="--", lw=1.0)
     for idx, (r2v, maev) in enumerate(zip(r2_vals, mae_vals)):
         xpos = max(r2v, 0.0) + 0.015
-        ax.text(xpos, idx, f"{r2v:+.3f} ({maev:.2f} m)", va="center", ha="left", fontsize=9.5)
+        ax.text(xpos, idx, f"{r2v:.3f} ({maev:.2f} m)", va="center", ha="left", fontsize=9.4)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels([lbl for _, lbl, _ in items], fontsize=10.0)
+    ax.set_yticklabels([lbl for _, lbl, _ in items], fontsize=9.8)
     ax.set_xlim(-0.14, 1.18)
     ax.set_xlabel(r"OOF $R^2$ (with $\mathrm{MAE}$)")
-    ax.set_title("Full-Spectrum & Low-Turbidity OOF Benchmarks")
+    ax.set_title("Full-spectrum and low-turbidity OOF benchmarks")
     panel_tag(ax, "(a)", config)
 
     # Panel (b): Depth-binned optical MAE decay
@@ -99,11 +99,11 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     bins = ["0-2", "2-5", "5-10", "10-20", "20-40", ">40"]
     xb = np.arange(len(bins))
     series = [
-        ("lyzenga_bg_2018_2023_p10", "Lyzenga B2/B3 (p10)", "#7f8c8d", "s--"),
-        ("rf_opt_full_spectrum_2018_2023_med", "Opt-RF Full (Med)", "#c0392b", "^--"),
-        ("rf_opt_full_spectrum_2018_2023_p10", "Opt-RF Full (p10)", "#e67e22", "o-"),
-        ("rf_no_opt_native", "Prior Terrain (No Opt)", "#2c3e50", "D-"),
-        ("rf_full_spectrum_2018_2023_p10_native", "Prior + Full (p10)", "#1b6ca8", "v:"),
+        ("lyzenga_bg_2018_2023_p10", r"Lyzenga $B_2/B_3$ (p10)", "#7f8c8d", "s--"),
+        ("rf_opt_full_spectrum_2018_2023_med", "Opt-RF full (Med)", "#c0392b", "^--"),
+        ("rf_opt_full_spectrum_2018_2023_p10", "Opt-RF full (p10)", "#e67e22", "o-"),
+        ("rf_no_opt_native", "Prior terrain (no opt)", "#2c3e50", "D-"),
+        ("rf_full_spectrum_2018_2023_p10_native", "Prior + full (p10)", "#1b6ca8", "v:"),
     ]
     for mkey, lbl, col, fmt in series:
         sub = {r["depth_bin_m"]: float(r["MAE"]) for r in decay if r["model"] == mkey}
@@ -111,22 +111,22 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax.set_xticks(xb)
     ax.set_xticklabels([f"{b} m" for b in bins], fontsize=10.2)
     ax.set_ylabel(r"Stratum $\mathrm{MAE}$ (m)")
-    ax.set_title("Depth-Stratified Optical Saturation & Decay")
-    ax.set_ylim(0.0, 44.0)
-    ax.legend(frameon=True, fontsize=9.8, loc="upper left", bbox_to_anchor=(0.01, 0.87))
+    ax.set_title("Depth-stratified optical saturation and decay")
+    ax.set_ylim(0.0, 45.0)
+    ax.legend(frameon=True, fontsize=9.6, loc="upper left", bbox_to_anchor=(0.01, 0.87))
     panel_tag(ax, "(b)", config)
 
     # Panel (c): KSG Conditional Mutual Information I(z; Band | GEBCO)
     ax = axes[1, 0]
-    feats = [("B2", "B2\n490"), ("B3", "B3\n560"), ("log_B2_B3", "ln(B2/B3)"), ("B4", "B4\n665"),
-             ("B5", "B5\n705"), ("B8A", "B8A\n865"), ("B11", "B11\n1610"), ("B4_B3", "B4/B3")]
+    feats = [("B2", "$B_2$\n490"), ("B3", "$B_3$\n560"), ("log_B2_B3", r"$\ln(B_2/B_3)$"), ("B4", "$B_4$\n665"),
+             ("B5", "$B_5$\n705"), ("B8A", "$B_{8\\mathrm{A}}$\n865"), ("B11", "$B_{11}$\n1610"), ("B4_B3", "$B_4/B_3$")]
     xc = np.arange(len(feats))
     width = 0.26
     for offset, (comp, lbl, col) in zip(
         (-width, 0.0, width),
         (("2018_2023_med", "2018–2023 Med", "#c0392b"),
          ("2018_2023_p10", "2018–2023 p10", "#1b6ca8"),
-         ("2018_2023_clear", "Clear Mosaic", "#7f8c8d")),
+         ("2018_2023_clear", "Clear mosaic", "#7f8c8d")),
     ):
         vals = [
             float(next(r["cmi_nats"] for r in cmi if r["composite"] == comp and r["subset"] == "all_n447" and r["feature"] == fk))
@@ -136,15 +136,14 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     p95_ref = float(np.mean([
         float(r["null_p95"]) for r in cmi if r["composite"] == "2018_2023_p10" and r["subset"] == "all_n447"
     ]))
-    ax.axhline(p95_ref, color="black", ls="--", lw=1.1, label=f"Mean null p95 ({p95_ref:.3f})")
+    ax.axhline(p95_ref, color="black", ls="--", lw=1.1, label=f"Mean null $q_{{0.95}}$ ({p95_ref:.3f})")
     ax.set_xticks(xc)
-    ax.set_xticklabels([lbl for _, lbl in feats], fontsize=9.6)
+    ax.set_xticklabels([lbl for _, lbl in feats], fontsize=9.5)
     ax.set_ylabel(r"KSG $I(z; X \mid g)$ (nats)")
-    ax.set_title("Conditional Mutual Information Beyond GEBCO")
-    ax.set_ylim(-0.006, 0.185)
-    ax.legend(frameon=True, fontsize=9.8, loc="upper right")
+    ax.set_title("Conditional mutual information beyond GEBCO")
+    ax.set_ylim(-0.006, 0.195)
+    ax.legend(frameon=True, fontsize=9.6, loc="upper left")
     panel_tag(ax, "(c)", config)
-
     # Panel (d): Spatial map of 2018-2023 p10 B5 (705 nm) ODW proxy
     ax = axes[1, 1]
     ax.set_facecolor("#d9d9d9")
@@ -159,7 +158,7 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     )
     lon_pts = west + coords[:, 1] * (east - west)
     lat_pts = north - coords[:, 0] * (north - south)
-    ax.scatter(lon_pts, lat_pts, s=7, c="#1b4f72", alpha=0.65, edgecolors="none", label="Soundings (n = 447)")
+    ax.scatter(lon_pts, lat_pts, s=7, c="#1b4f72", alpha=0.65, edgecolors="none", label="Soundings ($n = 447$)")
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
     cbar.set_label(r"10th-pct $B_5$ (705 nm) reflectance", fontsize=10.5)
     cbar.ax.tick_params(labelsize=9.8)
@@ -176,10 +175,9 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     )
     ax.set_xlabel("Longitude (°E)")
     ax.set_ylabel("Latitude (°N)")
-    ax.set_title(r"Minimum-Turbidity $B_5$ (705 nm) & ODW Domain")
-    ax.legend(frameon=True, fontsize=9.8, loc="upper right")
+    ax.set_title(r"Minimum-turbidity $B_5$ (705 nm) and ODW domain")
+    ax.legend(frameon=True, fontsize=9.6, loc="upper center", bbox_to_anchor=(0.5, -0.19))
     panel_tag(ax, "(d)", config)
-
     fig.tight_layout()
     fig_dir.mkdir(parents=True, exist_ok=True)
     dpi = int(config["style"]["savefig_dpi"])
