@@ -59,7 +59,7 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     b5_p10 = np.asarray(s2_grid["2018_2023_p10_B5"], dtype=np.float64)
     b5_water = np.where(elev_grid < 0.0, b5_p10, np.nan)
 
-    fig, axes = plt.subplots(2, 2, figsize=(12.2, 8.8))
+    fig, axes = plt.subplots(2, 2, figsize=(10.2, 8.2))
 
     # Panel (a): OOF R2 & MAE comparison
     ax = axes[0, 0]
@@ -86,11 +86,11 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax.axhline(5.5, color="0.45", ls="--", lw=1.0)
     for idx, (r2v, maev) in enumerate(zip(r2_vals, mae_vals)):
         xpos = max(r2v, 0.0) + 0.015
-        ax.text(xpos, idx, f"{r2v:+.3f} ({maev:.2f} m)", va="center", ha="left", fontsize=7.2)
+        ax.text(xpos, idx, f"{r2v:+.3f} ({maev:.2f} m)", va="center", ha="left", fontsize=9.5)
     ax.set_yticks(y_pos)
-    ax.set_yticklabels([lbl for _, lbl, _ in items], fontsize=7.8)
-    ax.set_xlim(-0.12, 0.98)
-    ax.set_xlabel(r"OOF $R^2$ (annotated with $\mathrm{MAE}$)")
+    ax.set_yticklabels([lbl for _, lbl, _ in items], fontsize=10.0)
+    ax.set_xlim(-0.14, 1.18)
+    ax.set_xlabel(r"OOF $R^2$ (with $\mathrm{MAE}$)")
     ax.set_title("Full-Spectrum & Low-Turbidity OOF Benchmarks")
     panel_tag(ax, "(a)", config)
 
@@ -109,11 +109,11 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
         sub = {r["depth_bin_m"]: float(r["MAE"]) for r in decay if r["model"] == mkey}
         ax.plot(xb, [sub[b] for b in bins], fmt, color=col, lw=1.9, ms=5.5, label=lbl)
     ax.set_xticks(xb)
-    ax.set_xticklabels([f"{b} m" for b in bins], fontsize=8.0)
+    ax.set_xticklabels([f"{b} m" for b in bins], fontsize=10.2)
     ax.set_ylabel(r"Stratum $\mathrm{MAE}$ (m)")
     ax.set_title("Depth-Stratified Optical Saturation & Decay")
     ax.set_ylim(0.0, 44.0)
-    ax.legend(frameon=True, fontsize=7.2, loc="upper left", bbox_to_anchor=(0.01, 0.87))
+    ax.legend(frameon=True, fontsize=9.8, loc="upper left", bbox_to_anchor=(0.01, 0.87))
     panel_tag(ax, "(b)", config)
 
     # Panel (c): KSG Conditional Mutual Information I(z; Band | GEBCO)
@@ -138,11 +138,11 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ]))
     ax.axhline(p95_ref, color="black", ls="--", lw=1.1, label=f"Mean null p95 ({p95_ref:.3f})")
     ax.set_xticks(xc)
-    ax.set_xticklabels([lbl for _, lbl in feats], fontsize=7.6)
+    ax.set_xticklabels([lbl for _, lbl in feats], fontsize=9.6)
     ax.set_ylabel(r"KSG $I(z; X \mid g)$ (nats)")
     ax.set_title("Conditional Mutual Information Beyond GEBCO")
     ax.set_ylim(-0.006, 0.185)
-    ax.legend(frameon=True, fontsize=7.2, loc="upper right")
+    ax.legend(frameon=True, fontsize=9.8, loc="upper right")
     panel_tag(ax, "(c)", config)
 
     # Panel (d): Spatial map of 2018-2023 p10 B5 (705 nm) ODW proxy
@@ -161,7 +161,8 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     lat_pts = north - coords[:, 0] * (north - south)
     ax.scatter(lon_pts, lat_pts, s=7, c="#1b4f72", alpha=0.65, edgecolors="none", label="Soundings (n = 447)")
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
-    cbar.set_label(r"10th-pct $B_5$ (705 nm) reflectance", fontsize=8.0)
+    cbar.set_label(r"10th-pct $B_5$ (705 nm) reflectance", fontsize=10.5)
+    cbar.ax.tick_params(labelsize=9.8)
     spm_rows = read_csv_rows(stage_dir / "e6_domain_spm_summary.csv")
     snd_row = next(r for r in spm_rows if r["composite"] == "2018_2023_p10" and r["domain_scope"] == "soundings_n447")
     valid_b5 = b5_water[np.isfinite(b5_water)]
@@ -170,13 +171,13 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax.text(
         0.03, 0.05,
         f"{grid_pct:.1f}% water grid > 0.03\n({snd_pct:.1f}% of soundings)",
-        transform=ax.transAxes, fontsize=7.6,
+        transform=ax.transAxes, fontsize=10.0,
         bbox=dict(boxstyle="round,pad=0.3", facecolor="white", alpha=0.88, edgecolor="0.4"),
     )
     ax.set_xlabel("Longitude (°E)")
     ax.set_ylabel("Latitude (°N)")
     ax.set_title(r"Minimum-Turbidity $B_5$ (705 nm) & ODW Domain")
-    ax.legend(frameon=True, fontsize=7.4, loc="upper right")
+    ax.legend(frameon=True, fontsize=9.8, loc="upper right")
     panel_tag(ax, "(d)", config)
 
     fig.tight_layout()
@@ -192,7 +193,14 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
 
 def main() -> int:
     config = load_config()
+    config["style"]["font_size"] = 10.8
+    config["style"]["axes_labelsize"] = 11.5
+    config["style"]["xtick_labelsize"] = 10.2
+    config["style"]["ytick_labelsize"] = 10.2
+    config["style"]["legend_fontsize"] = 9.8
+    config["style"]["panel_tag_size"] = 13.0
     apply_style(config)
+    plt.rcParams.update({"axes.titlesize": 12.2})
     stage_dir = data_root() / "results" / "ecss_stage_b"
     fig_dir = stage_dir / "figures"
     plot_fig_b1(stage_dir, fig_dir, config)
