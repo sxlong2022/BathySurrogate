@@ -21,22 +21,6 @@ The pipeline combines Sentinel-2 Level-2A optical composites, GEBCO 2019–2024 
 - **Conditional conformal UQ:** Three-way nested calibration preserves approximately 90% nominal coverage. Slope-normalized widths reduce flat-shelf $Q_1$ intervals by 32%.
 - **S³GM diagnostic dichotomy:** Conditional anchor fidelity is $R^2 = 0.999$ ($n = 361$). Fold 0 spatial holdout performance is $R^2 = -0.272$, $\mathrm{MAE} = 7.64\,\mathrm{m}$ ($n = 100$).
 
-## Authors and Affiliations
-
-1. **Xiaolong Song** (corresponding author, `xlsong@tju.edu.cn`)
-   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
-   - Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China
-2. **Boliang Liu**
-   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
-3. **Zhong Xiao**
-   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
-4. **Haijue Xu**
-   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
-   - Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China
-5. **Yuchuan Bai**
-   - State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China
-   - Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China
-
 ## System Requirements
 
 ### Hardware
