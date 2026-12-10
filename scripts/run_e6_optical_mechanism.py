@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run ECSS Stage B (E6): full-spectrum Sentinel-2 SPM proxies & negative-transfer diagnostics."""
+"""Run CAGEO Stage B (E6): full-spectrum Sentinel-2 SPM proxies & negative-transfer diagnostics."""
 from __future__ import annotations
 
 import os
@@ -20,7 +20,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CODE_ROOT = SCRIPT_DIR.parent
 sys.path[:0] = [str(SCRIPT_DIR), str(CODE_ROOT)]
 
-from _common import bootstrap_mean_ci, calc_metrics, data_root, load_config, require_file, resolve_input  # noqa: E402
+from _common import bootstrap_mean_ci, calc_metrics, load_config, require_file, resolve_input, resolve_stage_dir  # noqa: E402
 from _e6_helpers import compute_blocked_pi, holm_adjust, run_oof_rf, write_csv  # noqa: E402
 from build_oof_predictions import block_id_of  # noqa: E402
 
@@ -70,11 +70,12 @@ def main() -> int:
     terrain = np.column_stack([native[k] for k in TERRAIN_KEYS])
     g_clip = np.asarray(native["depth_clipped"], dtype=np.float64)
 
-    pts = np.load(require_file(str(data_root() / "intermediate_results" / "ecss_stage_b" / "s2_l2a_multiband_points.npz")))
+    b_inter = resolve_stage_dir("stage_b", base="intermediate_results")
+    pts = np.load(require_file(str(b_inter / "s2_l2a_multiband_points.npz")))
     if not (np.allclose(pts["coordinates"], coords, rtol=0.0, atol=1e-6) and np.allclose(pts["depths"], depths, rtol=0.0, atol=1e-4)):
         raise RuntimeError("Cached GEE point extract does not match canonical spatial_folds.npz; rerun with --force")
-    s2_grid = np.load(require_file(str(data_root() / "intermediate_results" / "ecss_stage_b" / "s2_l2a_multiband_grid.npz")))
-    out_dir = data_root() / "results" / "ecss_stage_b"
+    s2_grid = np.load(require_file(str(b_inter / "s2_l2a_multiband_grid.npz")))
+    out_dir = resolve_stage_dir("stage_b", create=True)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     def _valid_mask(bands_dict: dict[str, np.ndarray]) -> np.ndarray:

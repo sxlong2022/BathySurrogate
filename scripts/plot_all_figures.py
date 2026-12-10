@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Render the active ECSS figure set or the archived legacy figure set.
+"""Render the active CAGEO figure set or the archived legacy figure set.
 
-The default ECSS sequence produces:
+The default CAGEO sequence produces:
     Figure 2       Validation and diagnostic pipeline
     Figures 3, 4, 6, 7  Stage A benchmark, spatial, prior, and UQ diagnostics
     Figure 5       Optical negative-transfer diagnostics
@@ -22,50 +22,49 @@ import sys
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 
-#: Active ECSS generators from Supplementary Material Table S24.
-ECSS_FIGURES = [
-    ("Figure 2  Validation and diagnostic pipeline", "plot_ecss_pipeline_fig2.py"),
+#: Active CAGEO generators from Supplementary Material Table S24.
+CAGEO_FIGURES = [
+    ("Figure 2  Validation and diagnostic pipeline", "plot_pipeline_fig2.py"),
     ("Figures 3, 4, 6, 7  Stage A diagnostics", "plot_stage_a_diagnostics.py"),
     ("Figure 5  Optical negative transfer", "plot_stage_b_optical.py"),
     ("Figure 8  Bathymetry and conformal width map", "plot_stage_a_bathymetry_map.py"),
-    ("Figure S1  S3GM diagnostic dichotomy", "plot_figure_s2.py"),
+    ("Figure S1  S3GM diagnostic dichotomy", "plot_figure_s1.py"),
 ]
 
-#: Archived EMS figure sequence retained for reproducibility.
+#: Archived legacy figure sequence quarantined under scripts/legacy/.
 FIGURES = [
-    ("Figure 3  Feature ablation ladder", "plot_figure3.py"),
-    ("Figure 4  Multi-model OOF scatter", "plot_figure4.py"),
-    ("Figure 5  Block-level inference", "plot_figure5.py"),
-    ("Figure 6  Depth and distance strata", "plot_figure6.py"),
-    ("Figure 7  Decadal mapping", "plot_figure7.py"),
-    ("Figure S2  S3GM dichotomy", "plot_figure_s2.py"),
-    ("Figure S3  Block sensitivity", "plot_figure_s3.py"),
+    ("Legacy Figure 3  Feature ablation ladder", "legacy/plot_figure3.py"),
+    ("Legacy Figure 4  Multi-model OOF scatter", "legacy/plot_figure4.py"),
+    ("Legacy Figure 5  Block-level inference", "legacy/plot_figure5.py"),
+    ("Legacy Figure 6  Depth and distance strata", "legacy/plot_figure6.py"),
+    ("Legacy Figure 7  Decadal mapping", "legacy/plot_figure7.py"),
+    ("Legacy Figure S3  Block sensitivity", "legacy/plot_figure_s3.py"),
 ]
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse figure-runner options."""
     parser = argparse.ArgumentParser(
-        description="Render active ECSS Figures 2-8 and S1, or the archived legacy sequence."
+        description="Render active CAGEO Figures 2-8 and S1, or the archived legacy sequence."
     )
     parser.add_argument(
         "--legacy",
         action="store_true",
-        help="Render archived Figures 3-7 and S2-S3 with plot_figure3.py through plot_figure_s3.py.",
+        help="Render archived legacy figures under scripts/legacy/.",
     )
     return parser.parse_args(argv)
 
 
 def select_figures(legacy: bool) -> tuple[tuple[str, str], ...]:
     """Return the requested ordered figure-generator sequence."""
-    return tuple(FIGURES if legacy else ECSS_FIGURES)
+    return tuple(FIGURES if legacy else CAGEO_FIGURES)
 
 
 def main(argv: list[str] | None = None) -> int:
     """Render the selected figures sequentially."""
     args = parse_args(argv)
     figures = select_figures(args.legacy)
-    mode = "LEGACY" if args.legacy else "ECSS"
+    mode = "LEGACY" if args.legacy else "CAGEO"
 
     print("=" * 70)
     print(f"RENDERING {mode} MANUSCRIPT FIGURES")

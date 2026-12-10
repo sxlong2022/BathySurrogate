@@ -2,7 +2,6 @@
 """Render Figure 8 (Figure A5) with a 5 km scale bar and north arrow."""
 from __future__ import annotations
 
-import shutil
 import sys
 from pathlib import Path
 from typing import Final
@@ -12,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import data_root, load_config, require_file, resolve_input
+from _common import load_config, require_file, resolve_input, resolve_stage_dir
 from plot_stage_a_diagnostics import apply_style, panel_tag
 
 SCALE_BAR_LON_DEGREES: Final = 0.05224
@@ -45,7 +44,7 @@ def main() -> int:
     cfg = load_config()
     apply_style(cfg)
     plt.rcParams.update({"font.size": 10.0, "axes.labelsize": 10.6, "axes.titlesize": 11.0, "xtick.labelsize": 9.4, "ytick.labelsize": 9.4})
-    stage_dir = data_root() / "results" / "ecss_stage_a"
+    stage_dir = resolve_stage_dir("stage_a")
     d = np.load(require_file(str(stage_dir / "e5_bathymetry_uncertainty_map.npz")))
     folds = np.load(require_file(resolve_input(cfg, "spatial_folds")))
     coords = np.asarray(folds["coordinates"], dtype=np.float64)
@@ -86,16 +85,12 @@ def main() -> int:
     fig.tight_layout()
     fig_dir = stage_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
-    pdf_path = fig_dir / "Figure_A5_Bathymetry_Uncertainty_Map.pdf"
-    png_path = fig_dir / "Figure_A5_Bathymetry_Uncertainty_Map_300dpi.png"
+    pdf_path = fig_dir / "Figure8_Bathymetry_Conformal_Map.pdf"
+    png_path = fig_dir / "Figure8_Bathymetry_Conformal_Map_300dpi.png"
     fig.savefig(pdf_path)
     fig.savefig(png_path, dpi=int(cfg["style"]["savefig_dpi"]))
     plt.close(fig)
-
-    doc_pdf = data_root() / "Documentation" / "Submission(now)" / "figures" / "Figure8_Bathymetry_Conformal_Map.pdf"
-    doc_pdf.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(pdf_path, doc_pdf)
-    print(f"[OK] Saved {pdf_path} and synced {doc_pdf}")
+    print(f"[OK] Saved {pdf_path} and {png_path}")
     return 0
 
 

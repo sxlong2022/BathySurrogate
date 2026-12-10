@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Figure 2: ECSS Leakage-Controlled Spatial Validation & Diagnostic Pipeline."""
+"""Render Figure 2: CAGEO Leakage-Controlled Spatial Validation & Diagnostic Pipeline."""
 from __future__ import annotations
 
 import sys
@@ -14,7 +14,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CODE_ROOT = SCRIPT_DIR.parent
 sys.path[:0] = [str(SCRIPT_DIR), str(CODE_ROOT)]
 
-from _common import apply_style, data_root, load_config  # noqa: E402
+from _common import apply_style, load_config, resolve_stage_dir  # noqa: E402
 
 
 def _box(
@@ -139,10 +139,9 @@ def main() -> int:
     _arrow(ax, (0.167, 0.295), (0.30, 0.225))
     _arrow(ax, (0.50, 0.295), (0.50, 0.225))
     _arrow(ax, (0.833, 0.295), (0.70, 0.225))
-    out_dir = data_root() / "Documentation" / "Submission(now)" / "figures"
-    out_dir.mkdir(parents=True, exist_ok=True)
-    pdf_path = out_dir / "Figure2_Validation_Pipeline_ECSS.pdf"
-    png_path = out_dir / "Figure2_Validation_Pipeline_ECSS_300dpi.png"
+    out_dir = resolve_stage_dir("figures", create=True)
+    pdf_path = out_dir / "Figure2_Validation_Pipeline.pdf"
+    png_path = out_dir / "Figure2_Validation_Pipeline_300dpi.png"
     fig.savefig(pdf_path, bbox_inches="tight")
     fig.savefig(png_path, dpi=300, bbox_inches="tight")
     plt.close(fig)

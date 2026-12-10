@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty"
+title: "BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty"
 message: "If you use this software, please cite it as below."
 type: software
 authors:
@@ -33,7 +33,7 @@ keywords:
 date-released: 2026-12-03
 preferred-citation:
   type: article
-  title: "BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty"
+  title: "BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty"
   author:
     - family-names: Song
       given-names: Xiaolong

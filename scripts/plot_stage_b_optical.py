@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render ECSS Stage B (E6) publication diagnostic figure (Figure B1)."""
+"""Render CAGEO Stage B (E6) optical diagnostic figure (Figure 5)."""
 from __future__ import annotations
 
 import csv
@@ -18,7 +18,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 CODE_ROOT = SCRIPT_DIR.parent
 sys.path[:0] = [str(SCRIPT_DIR), str(CODE_ROOT)]
 
-from _common import apply_style, data_root, load_config, panel_tag, require_file, resolve_input  # noqa: E402
+from _common import apply_style, load_config, panel_tag, require_file, resolve_input, resolve_stage_dir  # noqa: E402
 
 
 def _load_spatial() -> Any:
@@ -44,7 +44,7 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     decay = read_csv_rows(stage_dir / "e6_depth_binned_optical_decay.csv")
     cmi = read_csv_rows(stage_dir / "e6_ksg_cmi_results.csv")
 
-    s2_grid = np.load(require_file(str(data_root() / "intermediate_results" / "ecss_stage_b" / "s2_l2a_multiband_grid.npz")))
+    s2_grid = np.load(require_file(str(resolve_stage_dir("stage_b", base="intermediate_results") / "s2_l2a_multiband_grid.npz")))
     folds = np.load(require_file(resolve_input(config, "spatial_folds")))
     coords = np.asarray(folds["coordinates"], dtype=np.float64)
     extent = tuple(float(v) for v in config["domain"]["extent"])
@@ -181,8 +181,8 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     fig.tight_layout()
     fig_dir.mkdir(parents=True, exist_ok=True)
     dpi = int(config["style"]["savefig_dpi"])
-    png_path = fig_dir / "Figure_B1_Optical_Negative_Transfer_And_SPM_300dpi.png"
-    pdf_path = fig_dir / "Figure_B1_Optical_Negative_Transfer_And_SPM.pdf"
+    png_path = fig_dir / "Figure5_Optical_Negative_Transfer_SPM_300dpi.png"
+    pdf_path = fig_dir / "Figure5_Optical_Negative_Transfer_SPM.pdf"
     fig.savefig(png_path, dpi=dpi, bbox_inches="tight")
     fig.savefig(pdf_path, bbox_inches="tight")
     plt.close(fig)
@@ -199,7 +199,7 @@ def main() -> int:
     config["style"]["panel_tag_size"] = 13.0
     apply_style(config)
     plt.rcParams.update({"axes.titlesize": 12.2})
-    stage_dir = data_root() / "results" / "ecss_stage_b"
+    stage_dir = resolve_stage_dir("stage_b")
     fig_dir = stage_dir / "figures"
     plot_fig_b1(stage_dir, fig_dir, config)
     return 0

@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Generate Figure S2 (captioned Figure S1): S3GM conditioning vs. spatial holdout dichotomy.
+"""Generate Figure S1: S3GM conditioning vs. spatial holdout dichotomy.
 
 Uses verified Fold-0 out-of-fold, conditional anchor, bilinear grid, full-domain
 2023 reconstruction, and canonical 4x4 OOF Stage A benchmarks (no synthetic noise).
 """
 from __future__ import annotations
 
-import shutil
 import sys
 from pathlib import Path
 import matplotlib
@@ -15,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import data_root
+from _common import data_root, resolve_stage_dir
 
 
 def main() -> int:
@@ -35,7 +34,8 @@ def main() -> int:
         "grid.alpha": 0.3,
     })
     import csv
-    summary_path = data_root() / "results" / "ecss_stage_a" / "e2_e3_metrics_summary.csv"
+    stage_dir = resolve_stage_dir("stage_a")
+    summary_path = stage_dir / "e2_e3_metrics_summary.csv"
     with summary_path.open(newline="", encoding="utf-8") as handle:
         stage_a = {r["model"]: r for r in csv.DictReader(handle)}
 
@@ -49,9 +49,23 @@ def main() -> int:
     ]
     res_rf = stage_a["res_rf_no_opt_native"]
     rk_row = stage_a["rk"]
-    r2_vals = [0.999, 0.941, 0.762, float(res_rf["R2"]), float(rk_row["R2"]), -0.272]
-    rmse_vals = [0.34, 3.09, 6.50, float(res_rf["RMSE"]), float(rk_row["RMSE"]), 9.31]
-    mae_vals = [0.03, 2.56, 4.31, float(res_rf["MAE"]), float(rk_row["MAE"]), 7.64]
+    # Optional S3GM diagnostic CSV; falls back to published Table S4 values when absent.
+    s3_csv = stage_dir / "s3gm_metrics.csv"
+    if s3_csv.exists():
+        with s3_csv.open(newline="", encoding="utf-8") as s3h:
+            s3 = {r["regime"]: r for r in csv.DictReader(s3h)}
+        a_r2, a_rmse, a_mae = float(s3["anchor_nn"]["R2"]), float(s3["anchor_nn"]["RMSE"]), float(s3["anchor_nn"]["MAE"])
+        g_r2, g_rmse, g_mae = float(s3["grid_2023"]["R2"]), float(s3["grid_2023"]["RMSE"]), float(s3["grid_2023"]["MAE"])
+        b_r2, b_rmse, b_mae = float(s3["anchor_bilin"]["R2"]), float(s3["anchor_bilin"]["RMSE"]), float(s3["anchor_bilin"]["MAE"])
+        f_r2, f_rmse, f_mae = float(s3["fold0_oof"]["R2"]), float(s3["fold0_oof"]["RMSE"]), float(s3["fold0_oof"]["MAE"])
+    else:
+        a_r2, a_rmse, a_mae = 0.999, 0.34, 0.03
+        g_r2, g_rmse, g_mae = 0.941, 3.09, 2.56
+        b_r2, b_rmse, b_mae = 0.762, 6.50, 4.31
+        f_r2, f_rmse, f_mae = -0.272, 9.31, 7.64
+    r2_vals = [a_r2, g_r2, b_r2, float(res_rf["R2"]), float(rk_row["R2"]), f_r2]
+    rmse_vals = [a_rmse, g_rmse, b_rmse, float(res_rf["RMSE"]), float(rk_row["RMSE"]), f_rmse]
+    mae_vals = [a_mae, g_mae, b_mae, float(res_rf["MAE"]), float(rk_row["MAE"]), f_mae]
     colors = ["#27ae60", "#2ecc71", "#52be80", "#1b9e77", "#2980b9", "#8e44ad"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.5))
@@ -89,18 +103,14 @@ def main() -> int:
     ax2.grid(axis="x", linestyle=":")
 
     fig.tight_layout()
-    out_dir = data_root() / "results" / "Figures" / "Figure_S2"
+    out_dir = data_root() / "results" / "Figures" / "Figure_S1"
     out_dir.mkdir(parents=True, exist_ok=True)
-    png_path = out_dir / "Figure_S2_S3GM_Dichotomy_300dpi.png"
-    pdf_path = out_dir / "Figure_S2_S3GM_Dichotomy.pdf"
+    png_path = out_dir / "Figure_S1_S3GM_Dichotomy_300dpi.png"
+    pdf_path = out_dir / "Figure_S1_S3GM_Dichotomy.pdf"
     fig.savefig(png_path, dpi=300)
     fig.savefig(pdf_path)
     plt.close(fig)
-
-    doc_fig = data_root() / "Documentation" / "Submission(now)" / "figures" / "Figure_S2_S3GM_Dichotomy.png"
-    doc_fig.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(png_path, doc_fig)
-    print(f"[OK] Saved {png_path} and synced {doc_fig}")
+    print(f"[OK] Saved {png_path} and {pdf_path}")
     return 0
 
 

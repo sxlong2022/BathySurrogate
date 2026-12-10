@@ -12,7 +12,7 @@ from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import data_root, load_config, require_file, resolve_input, sample_native_gebco_points
+from _common import load_config, require_file, resolve_input, resolve_stage_dir, sample_native_gebco_points
 from bathysurrogate.classic_models import ClassicModels
 from bathysurrogate.geostatistics import coords_norm_to_utm_km, ordinary_kriging_predict, regression_kriging_predict
 from bathysurrogate.spatial_diagnostics import (
@@ -22,7 +22,7 @@ from bathysurrogate.spatial_diagnostics import (
     sample_native_gebco_features,
 )
 from build_oof_predictions import block_id_of
-from run_ecss_e2_e3_e5_geostats_uq import conformal_quantile, grad_norm_conformal
+from run_e2_e3_e5_geostats_uq import conformal_quantile, grad_norm_conformal
 
 
 def main() -> int:
@@ -56,7 +56,7 @@ def main() -> int:
         return np.where(np.isfinite(x), x, med)
 
     # Exact E1 AOA mask (283/447 = 63.3% in-AOA)
-    from run_ecss_e1_spatial_leakage import Split as E1Split, fit_predict as e1_fit_predict, load_data as e1_load_data
+    from run_e1_spatial_leakage import Split as E1Split, fit_predict as e1_fit_predict, load_data as e1_load_data
     e1_data = e1_load_data()
     in_aoa = np.zeros(depths.size, dtype=bool)
     for f in range(5):
@@ -144,7 +144,7 @@ def main() -> int:
                     "mean_winkler": f"{float(np.mean(res['winkler_score'][mask])):.6f}",
                 })
 
-    out_dir = data_root() / "results" / "ecss_stage_a"
+    out_dir = resolve_stage_dir("stage_a", create=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / "e5_conformal_conditional_coverage.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as h:
@@ -153,7 +153,7 @@ def main() -> int:
         w.writerows(cond_rows)
 
     # Full-domain 150 m grid reconstruction + uncertainty width + AOA contour
-    s2_grid = np.load(require_file(str(data_root() / "intermediate_results" / "ecss_stage_b" / "s2_l2a_multiband_grid.npz")))
+    s2_grid = np.load(require_file(str(resolve_stage_dir("stage_b", base="intermediate_results") / "s2_l2a_multiband_grid.npz")))
     glat, glon = np.asarray(s2_grid["latitude"], float), np.asarray(s2_grid["longitude"], float)
     elev_grid = RegularGridInterpolator((grid.lat, grid.lon), grid.elev, method="linear", bounds_error=False, fill_value=np.nan)(
         np.column_stack([glat.ravel(), glon.ravel()])
@@ -182,7 +182,7 @@ def main() -> int:
 
     # Canonical E1 UTM-km AOA definition on the 150 m water grid
     from scipy.spatial.distance import cdist
-    from run_ecss_e1_spatial_leakage import Split as E1MapSplit, fit_predict as e1_map_fit, nearest_features as e1_nn
+    from run_e1_spatial_leakage import Split as E1MapSplit, fit_predict as e1_map_fit, nearest_features as e1_nn
     e1_full = e1_map_fit(e1_data, E1MapSplit(all_idx, all_idx))
     g_utm = coords_norm_to_utm_km(g_coords, width_km=w_km, height_km=h_km)
     g_nn_utm = e1_nn(cdist(g_utm, e1_data.utm_km), e1_data.depths)

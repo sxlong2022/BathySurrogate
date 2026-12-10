@@ -5,10 +5,10 @@
 # ///
 # ─── How to run ───
 # 1. Install uv: curl -LsSf https://astral.sh/uv/install.sh | sh
-# 2. Run: uv run code/scripts/run_ecss_e2_e3_e5_geostats_uq.py
-# 3. Or use the project environment: python code/scripts/run_ecss_e2_e3_e5_geostats_uq.py
+# 2. Run: uv run scripts/run_e2_e3_e5_geostats_uq.py
+# 3. Or use the project environment: python scripts/run_e2_e3_e5_geostats_uq.py
 # ──────────────────
-"""Run ECSS Stage A experiments E2, E3, and E5 without leakage."""
+"""Run CAGEO Stage A experiments E2, E3, and E5 without leakage."""
 from __future__ import annotations
 import csv
 import sys
@@ -19,8 +19,8 @@ from scipy.stats import wilcoxon
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import (bootstrap_mean_ci, calc_metrics, data_root, guarded_optical_features,
-                     load_config, require_file, resolve_input, sample_native_gebco_points)
+from _common import (bootstrap_mean_ci, calc_metrics, guarded_optical_features,
+                     load_config, require_file, resolve_input, resolve_stage_dir, sample_native_gebco_points)
 from bathysurrogate.classic_models import ClassicModels
 from bathysurrogate.geostatistics import (gam_spline_predict, isotonic_predict, log_depth_predict,
                                           ordinary_kriging_predict, regression_kriging_predict,
@@ -205,7 +205,7 @@ def main() -> int:
         predictions[name] = np.clip(predictions[name], depth_min, depth_max)
         if not np.all(np.isfinite(predictions[name])):
             raise ContractError(f"Model {name} produced non-finite OOF predictions")
-    output = data_root() / "results" / "ecss_stage_a"; output.mkdir(parents=True, exist_ok=True)
+    output = resolve_stage_dir("stage_a", create=True)
     oof_rows, metric_rows = [], []; depth_range = float(np.ptp(depths))
     for index in range(n_points):
         row: dict[str, float | int | str] = {

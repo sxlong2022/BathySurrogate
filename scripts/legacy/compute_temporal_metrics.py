@@ -6,7 +6,7 @@ the mean absolute difference between the two maps. A stable surrogate should
 produce high year-to-year correlation and low mean absolute difference.
 
 Usage:
-    python scripts/compute_temporal_metrics.py
+    python scripts/legacy/compute_temporal_metrics.py
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _common import load_config, require_file, resolve_input
 
@@ -55,7 +55,7 @@ def main() -> int:
     years = list(config["domain"]["years"])
     rf_series = np.load(require_file(
         resolve_input(config, "rf_time_series"),
-        "Run: python scripts/build_rf_time_series.py",
+        "Run: python scripts/legacy/build_rf_time_series.py",
     ))
     print(f"Enhanced RF series: shape {rf_series.shape} | "
           f"range [{rf_series.min():.2f}, {rf_series.max():.2f}] m")

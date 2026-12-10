@@ -4,12 +4,12 @@
 This is a thin orchestration wrapper. It keeps the two stages separate so
 either one can be re-run in isolation:
 
-1. ``scripts/harmonize_ablation_experiment.py`` retrains the ablation ladder
+1. ``scripts/legacy/harmonize_ablation_experiment.py`` retrains the ablation ladder
    and writes ``intermediate_results/ablation_results.npz``.
-2. ``scripts/plot_figure3.py`` renders the figure from that archive.
+2. ``scripts/legacy/plot_figure3.py`` renders the figure from that archive.
 
 Usage:
-    python scripts/generate_ablation_data_and_plot.py
+    python scripts/legacy/generate_ablation_data_and_plot.py
 """
 
 from __future__ import annotations

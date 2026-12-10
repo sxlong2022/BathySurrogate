@@ -27,7 +27,7 @@ Outputs:
     ``block_ids``, ``fold_ids`` and one array per tier.
 
 Usage:
-    python scripts/harmonize_ablation_experiment.py
+    python scripts/legacy/harmonize_ablation_experiment.py
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ from typing import Dict, List, Tuple
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _common import (block_mae, calc_metrics, load_config, require_file,
                      resolve_input, resolve_output)

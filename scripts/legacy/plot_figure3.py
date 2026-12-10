@@ -8,10 +8,10 @@ Panels:
         driven by a single spatial block.
 
 Reads ``intermediate_results/ablation_results.npz`` produced by
-``scripts/harmonize_ablation_experiment.py``.
+``scripts/legacy/harmonize_ablation_experiment.py``.
 
 Usage:
-    python scripts/plot_figure3.py
+    python scripts/legacy/plot_figure3.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _common import (apply_style, calc_metrics, load_config, report,
                      require_file, resolve_output, save_figure)
@@ -36,7 +36,7 @@ def main() -> int:
 
     archive_path = require_file(
         resolve_output(config, "ablation_results"),
-        "Run: python scripts/harmonize_ablation_experiment.py",
+        "Run: python scripts/legacy/harmonize_ablation_experiment.py",
     )
     archive = np.load(archive_path)
 
@@ -148,7 +148,7 @@ def main() -> int:
 
     ax.set_title("(c)", loc="left", fontsize=10, fontweight="bold", pad=8)
 
-    png_path, pdf_path = save_figure(fig, config, "Figure_3")
+    png_path, pdf_path = save_figure(fig, config, "Legacy_Figure_3")
     report(png_path, pdf_path, f"tiers={len(names)}")
     return 0
 

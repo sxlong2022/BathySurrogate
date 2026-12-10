@@ -34,7 +34,7 @@ class S3GMConfig:
     # SDE configuration
     sde_type: str = 'vpsde'
     beta_min: float = 0.1
-    beta_max: float = 10.0
+    beta_max: float = 1000.0
     num_scales: int = 1000
 
     # Diffusion model parameters
@@ -45,14 +45,14 @@ class S3GMConfig:
 
     # Sampling parameters
     sampling: Dict[str, Any] = field(default_factory=lambda: {
-        'alpha': 1,
-        'gamma1': 5,
-        'gamma2': 5,
-        'gamma_spatial': 0.5,
-        'inner_loop': 5,
-        'snr': 0.05,
+        'alpha': 0.1,
+        'gamma1': 0.0,
+        'gamma2': 0.0,
+        'gamma_spatial': 0.1,
+        'inner_loop': 1,
+        'snr': 0.01,
         'continuous': True,
-        'num_steps': 3,
+        'num_steps': 2,
         'overlap': 2
     })
 

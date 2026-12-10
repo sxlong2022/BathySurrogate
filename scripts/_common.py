@@ -227,7 +227,7 @@ def bootstrap_mean_ci(differences: np.ndarray, n_resamples: int = 10000,
 
 
 def apply_style(config: Dict) -> None:
-    """Apply the Elsevier EMS publication style defined in the configuration."""
+    """Apply the Elsevier Computers & Geosciences (CAGEO) publication style defined in the configuration."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -398,3 +398,32 @@ def report(png_path: str, pdf_path: str, extra: str = "") -> None:
     """Print a uniform completion line for every figure script."""
     suffix = f" | {extra}" if extra else ""
     print(f"[OK] Wrote {png_path} and {pdf_path}{suffix}", flush=True)
+
+
+def resolve_stage_dir(stage: str, base: str = "results", create: bool = False) -> Path:
+    """Resolve Stage A/B directory, falling back to legacy ecss_* trees when present."""
+    preferred = data_root() / base / stage
+    legacy = data_root() / base / f"ecss_{stage}"
+    if preferred.exists():
+        return preferred
+    if legacy.exists():
+        return legacy
+    if create:
+        preferred.mkdir(parents=True, exist_ok=True)
+    return preferred
+
+
+def load_land_mask(config: Dict, shape: Tuple[int, int]) -> Optional[np.ndarray]:
+    """Load and nearest-resample the JRC land-water mask (True marks water)."""
+    from PIL import Image
+
+    path = resolve_input(config, "land_water_mask")
+    if not os.path.exists(path):
+        print(f"[WARN] Land-water mask not found: {path}")
+        print("       Land pixels will not be masked in this render.")
+        return None
+
+    image = Image.open(path).convert("L")
+    height, width = shape
+    resized = np.array(image.resize((width, height), Image.NEAREST))
+    return resized != 0

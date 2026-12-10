@@ -1,4 +1,4 @@
-"""Behavioral tests for ECSS and legacy figure-runner selection."""
+"""Behavioral tests for CAGEO and archived legacy figure-runner selection."""
 
 from __future__ import annotations
 
@@ -14,16 +14,16 @@ _SPEC.loader.exec_module(_MODULE)
 
 
 class FigureSequenceTests(unittest.TestCase):
-    def test_default_sequence_uses_active_ecss_generators(self) -> None:
+    def test_default_sequence_uses_active_cageo_generators(self) -> None:
         figures = _MODULE.select_figures(False)
         self.assertEqual(
             tuple(script for _, script in figures),
             (
-                "plot_ecss_pipeline_fig2.py",
+                "plot_pipeline_fig2.py",
                 "plot_stage_a_diagnostics.py",
                 "plot_stage_b_optical.py",
                 "plot_stage_a_bathymetry_map.py",
-                "plot_figure_s2.py",
+                "plot_figure_s1.py",
             ),
         )
 
@@ -32,13 +32,12 @@ class FigureSequenceTests(unittest.TestCase):
         self.assertEqual(
             tuple(script for _, script in figures),
             (
-                "plot_figure3.py",
-                "plot_figure4.py",
-                "plot_figure5.py",
-                "plot_figure6.py",
-                "plot_figure7.py",
-                "plot_figure_s2.py",
-                "plot_figure_s3.py",
+                "legacy/plot_figure3.py",
+                "legacy/plot_figure4.py",
+                "legacy/plot_figure5.py",
+                "legacy/plot_figure6.py",
+                "legacy/plot_figure7.py",
+                "legacy/plot_figure_s3.py",
             ),
         )
 

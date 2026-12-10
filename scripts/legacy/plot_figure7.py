@@ -8,10 +8,10 @@ zero-metre water.
 
 Inputs:
     ``results/classic_models/rf_time_series_enh.npy`` produced by
-    ``scripts/build_rf_time_series.py``.
+    ``scripts/legacy/build_rf_time_series.py``.
 
 Usage:
-    python scripts/plot_figure7.py
+    python scripts/legacy/plot_figure7.py
 """
 
 from __future__ import annotations
@@ -21,32 +21,11 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from _common import (apply_style, load_config, report, require_file,
-                     resolve_input, save_figure)
+from _common import (apply_style, load_config, load_land_mask, report,
+                     require_file, resolve_input, save_figure)
 
-
-def load_land_mask(config: dict, shape: tuple) -> np.ndarray:
-    """Load and nearest-resample the JRC land-water mask.
-
-    Returns:
-        Boolean array of the requested shape where ``True`` marks water.
-        When the mask is unavailable the function returns ``None`` and the
-        caller falls back to optical validity only.
-    """
-    from PIL import Image
-
-    path = resolve_input(config, "land_water_mask")
-    if not os.path.exists(path):
-        print(f"[WARN] Land-water mask not found: {path}")
-        print("       Land pixels will not be masked in this render.")
-        return None
-
-    image = Image.open(path)
-    height, width = shape
-    resized = np.array(image.resize((width, height), Image.NEAREST))
-    return resized != 0
 
 
 def main() -> int:
@@ -60,7 +39,7 @@ def main() -> int:
 
     series_path = require_file(
         resolve_input(config, "rf_time_series"),
-        "Run: python scripts/build_rf_time_series.py",
+        "Run: python scripts/legacy/build_rf_time_series.py",
     )
     series = np.load(series_path)
 
@@ -68,7 +47,7 @@ def main() -> int:
     if series.shape[0] != len(years):
         raise ValueError(
             f"Series holds {series.shape[0]} frames but {len(years)} years "
-            "are configured. Rebuild with scripts/build_rf_time_series.py."
+            "are configured. Rebuild with scripts/legacy/build_rf_time_series.py."
         )
 
     land_mask = load_land_mask(config, series.shape[1:])
@@ -123,7 +102,7 @@ def main() -> int:
         fig.legend(handles=[land_patch], loc="lower right",
                    bbox_to_anchor=(0.99, 0.02), fontsize=7.5, frameon=False)
 
-    png_path, pdf_path = save_figure(fig, config, "Figure_7")
+    png_path, pdf_path = save_figure(fig, config, "Legacy_Figure_7")
     report(png_path, pdf_path, f"years={len(years)}")
     return 0
 

@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """
 BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing
-Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty
-Computers & Geosciences Pipeline Execution Script
+Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty
+Computers & Geosciences Legacy Pipeline Driver (Appendix C Single-Fold S3GM Diagnostics)
 
 Usage:
     python run_bathymetry.py --stage <num>
 
+Note:
+    Canonical CAGEO spatial-blocking, optical-mechanism, and conformal-UQ analyses
+    are executed via scripts/run_e0_e4_provenance_physics.py through
+    scripts/run_e6_optical_mechanism.py (see Supplementary Material Table S24).
+
 Stages:
-    1: Data Preprocessing (Sentinel-2 MIWC composite + GEBCO grids)
+    1: Data Preprocessing (legacy Sentinel-2 MIWC composite + GEBCO grids)
     1.5: Random Forest Surrogate Model Training (Full & 5-Fold Spatial CV)
     1.8: Random Forest Surrogate Model Validation (Out-of-Fold 5-Fold CV)
     2: S3GM Spatio-Temporal Generative Diffusion Model Conditional Sampling
     3: Post-processing and Spatial Visualization
-    4: Statistical Significance Analysis (Wilcoxon Signed-Rank Test)
+    4: Diagnostic Two-Sided Paired Comparison (Legacy RF vs. S3GM Full-Domain Output)
     5: Zoning & Terrain Performance Analysis
 """
 
@@ -63,7 +68,7 @@ def setup_logging():
 
 def parse_args():
     """Parse command line arguments."""
-    parser = argparse.ArgumentParser(description='BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty')
+    parser = argparse.ArgumentParser(description='BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty')
     parser.add_argument(
         '--stage',
         type=str,
@@ -1173,37 +1178,35 @@ def stage4_statistical_analysis():
         rf_abs_errors = np.abs(rf_preds_aligned - true_depths_aligned)
         s3gm_abs_errors = np.abs(s3gm_preds_aligned - true_depths_aligned)
 
-        # 5. Execute Wilcoxon signed-rank test
-        # H0: Median of paired differences is zero
-        # H1: RF error > S3GM error (S3GM error is smaller)
-        logger.info("Computing block-level Wilcoxon signed-rank test...")
-        stat, p_value = wilcoxon(rf_abs_errors, s3gm_abs_errors, alternative='greater')
-        logger.info("--- Wilcoxon Signed-Rank Test Results ---")
+        # 5. Execute two-sided paired Wilcoxon signed-rank diagnostic
+        # Note: Canonical 16-block Holm-corrected Wilcoxon tests live in scripts/compute_block_wilcoxon.py.
+        logger.info("Computing two-sided paired Wilcoxon signed-rank diagnostic (sounding level)...")
+        stat, p_value = wilcoxon(rf_abs_errors, s3gm_abs_errors, alternative='two-sided')
+        logger.info("--- Diagnostic Two-Sided Paired Wilcoxon Results ---")
         logger.info(f"Statistic: {stat:.4f}")
-        logger.info(f"P-value: {p_value:.6f}")
-        if p_value < 0.05:
-            logger.info("Interpretation: p < 0.05. Statistically significant error reduction.")
-        else:
-            logger.info("Interpretation: p >= 0.05. Differences not statistically significant.")
+        logger.info(f"P-value (two-sided): {p_value:.6f}")
+        logger.info("Note: Canonical 16-block inference is computed via scripts/compute_block_wilcoxon.py.")
 
-        # 6. Compute 95% bootstrap confidence interval for MAE improvement
-        logger.info("\nComputing 95% Bootstrap Confidence Interval for MAE delta...")
-        diff_mae = rf_abs_errors - s3gm_abs_errors # MAE_RF - MAE_S3GM
+        # 6. Compute 95% bootstrap confidence interval for MAE difference (MAE_RF - MAE_S3GM)
+        logger.info("\nComputing 95% Bootstrap Confidence Interval for paired MAE difference...")
+        diff_mae = rf_abs_errors - s3gm_abs_errors
         n_iterations = 10000
         bootstrap_means = []
         for _ in range(n_iterations):
             sample_indices = np.random.choice(len(diff_mae), size=len(diff_mae), replace=True)
             bootstrap_means.append(np.mean(diff_mae[sample_indices]))
-        
+
         confidence_interval = np.percentile(bootstrap_means, [2.5, 97.5])
-        mean_improvement = np.mean(diff_mae)
-        logger.info("--- 95% Confidence Interval for MAE Improvement (MAE_RF - MAE_S3GM) ---")
-        logger.info(f"Mean MAE improvement: {mean_improvement:.4f} m")
+        mean_diff = np.mean(diff_mae)
+        logger.info("--- 95% Confidence Interval for MAE Difference (MAE_RF - MAE_S3GM) ---")
+        logger.info(f"Mean MAE difference: {mean_diff:.4f} m")
         logger.info(f"95% Confidence Interval: [{confidence_interval[0]:.4f}, {confidence_interval[1]:.4f}] m")
         if confidence_interval[0] > 0:
-            logger.info("Interpretation: CI is strictly positive, confirming robust precision improvement.")
+            logger.info("Interpretation: Positive difference (S3GM MAE lower on this aligned sample).")
+        elif confidence_interval[1] < 0:
+            logger.info("Interpretation: Negative difference (RF MAE lower on this aligned sample).")
         else:
-            logger.info("Interpretation: CI includes zero.")
+            logger.info("Interpretation: Confidence interval spans zero.")
 
     except Exception as e:
         logger.error(f"Stage 4 statistical analysis failed: {str(e)}")

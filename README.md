@@ -1,6 +1,6 @@
 # BathySurrogate
 
-Software and computational workflow for **Coastal Bathymetric Priors, Optical Negative Transfer, Spatial Validation, and Conformal Uncertainty**.
+Software and computational workflow for **Bathymetric Priors, Optical Negative Transfer, Spatial Validation, and Conformal Uncertainty**.
 
 - **Journal:** *Computers & Geosciences* (2026, Under Review)
 - **Repository:** https://github.com/sxlong2022/BathySurrogate
@@ -14,7 +14,7 @@ The pipeline combines Sentinel-2 Level-2A optical composites, GEBCO 2019–2024 
 
 ## Verified CAGEO Findings
 
-- **Optical negative transfer:** 96% of sounding sites remain optically deep ($R_{\mathrm{rs}}(705\,\mathrm{nm}) > 0.025$) in the clearest-decile Sentinel-2 L2A composites. KSG conditional mutual information shows negligible Blue–Green signal beyond GEBCO ($I_{\mathrm{KSG}} = 0.005\text{--}0.011\,\mathrm{nats}$, $p_{\mathrm{Holm}} \ge 0.46$). Red and Red-Edge bands track suspended sediment plumes.
+- **Optical negative transfer:** 96% of sounding sites remain optically deep ($B_5 > 0.03$ at $705\,\mathrm{nm}$) in the clearest-decile Sentinel-2 L2A composites. KSG conditional mutual information shows negligible Blue–Green signal beyond GEBCO ($I_{\mathrm{KSG}} = 0.005\text{--}0.011\,\mathrm{nats}$, $p_{\mathrm{Holm}} \ge 0.46$). Red and Red-Edge bands track suspended sediment plumes.
 - **Native-terrain comparison:** Residual native-terrain Random Forest (`res_rf_no_opt_native`) reaches $R^2 = 0.716$ and $\mathrm{MAE} = 4.32\,\mathrm{m}$. Native-terrain Random Forest (`rf_no_opt_native`) reaches $R^2 = 0.713$ and $\mathrm{MAE} = 4.48\,\mathrm{m}$. Regression Kriging (`rk`) reaches $R^2 = 0.694$ and $\mathrm{MAE} = 4.40\,\mathrm{m}$. These models use no optical bands.
 - **Prior physics:** GEBCO error decomposition covers 2019–2024 releases, Type Identifier (TID) provenance, vertical datum offset, and sub-grid 15-arcsec slope smoothing.
 - **Spatial validation:** The protocol uses 4 × 4 and 6 × 6 blocking and BLOO buffers of 0.5–3.0 km. Raw-depth effective sample size is $n_{\mathrm{eff}} = 60.3$; linear-residual effective sample size is $n_{\mathrm{eff}} = 447.0$. The AOA contains 63.3% of soundings and 95.4% of the 150 m water grid.
@@ -154,31 +154,32 @@ Default outputs are `synthetic_summary.csv` and `synthetic_diagnostics.png`. The
 |   |-- _common.py
 |   |-- _e6_helpers.py
 |   |-- build_oof_predictions.py
-|   |-- build_rf_time_series.py
 |   |-- compute_block_sensitivity.py
 |   |-- compute_block_wilcoxon.py
 |   |-- compute_strata_metrics.py
-|   |-- compute_temporal_metrics.py
 |   |-- extract_gee_s2_l2a_multiband.py
-|   |-- generate_ablation_data_and_plot.py
-|   |-- harmonize_ablation_experiment.py
+|   |-- legacy/
+|   |   |-- build_rf_time_series.py
+|   |   |-- compute_temporal_metrics.py
+|   |   |-- generate_ablation_data_and_plot.py
+|   |   |-- harmonize_ablation_experiment.py
+|   |   |-- plot_figure_s3.py
+|   |   |-- plot_figure3.py
+|   |   |-- plot_figure4.py
+|   |   |-- plot_figure5.py
+|   |   |-- plot_figure6.py
+|   |   `-- plot_figure7.py
 |   |-- plot_all_figures.py
-|   |-- plot_ecss_pipeline_fig2.py
-|   |-- plot_figure_s2.py
-|   |-- plot_figure_s3.py
-|   |-- plot_figure3.py
-|   |-- plot_figure4.py
-|   |-- plot_figure5.py
-|   |-- plot_figure6.py
-|   |-- plot_figure7.py
+|   |-- plot_figure_s1.py
+|   |-- plot_pipeline_fig2.py
 |   |-- plot_stage_a_bathymetry_map.py
 |   |-- plot_stage_a_diagnostics.py
 |   |-- plot_stage_b_optical.py
-|   |-- run_ecss_e0_e4_provenance_physics.py
-|   |-- run_ecss_e1_spatial_leakage.py
-|   |-- run_ecss_e2_e3_e5_geostats_uq.py
-|   |-- run_ecss_e5_conditional_and_map.py
-|   `-- run_ecss_e6_optical_mechanism.py
+|   |-- run_e0_e4_provenance_physics.py
+|   |-- run_e1_spatial_leakage.py
+|   |-- run_e2_e3_e5_geostats_uq.py
+|   |-- run_e5_conditional_and_map.py
+|   `-- run_e6_optical_mechanism.py
 `-- tests/
     |-- quick_test.py
     |-- test_e6_optical_mechanism.py
@@ -215,7 +216,7 @@ ee.Initialize(project='YOUR_GEE_PROJECT_ID')
 
 `scripts/extract_gee_s2_l2a_multiband.py` exports the six-band Sentinel-2 L2A composites used by the Stage B optical diagnostics.
 
-### 3. Run the operational pipeline
+### 3. Run the legacy Appendix C diffusion pipeline
 
 ```bash
 python run_bathymetry.py --stage 1
@@ -230,36 +231,37 @@ python run_bathymetry.py --stage 5
 ### 4. Run the CAGEO analyses
 
 ```bash
-python scripts/run_ecss_e0_e4_provenance_physics.py
-python scripts/run_ecss_e1_spatial_leakage.py
-python scripts/run_ecss_e2_e3_e5_geostats_uq.py
-python scripts/run_ecss_e5_conditional_and_map.py
-python scripts/run_ecss_e6_optical_mechanism.py
+python scripts/run_e0_e4_provenance_physics.py
+python scripts/run_e1_spatial_leakage.py
+python scripts/run_e2_e3_e5_geostats_uq.py
+python scripts/run_e5_conditional_and_map.py
+python scripts/run_e6_optical_mechanism.py
 ```
 
 ### 5. Render the active CAGEO figures
 
 ```bash
-python scripts/plot_ecss_pipeline_fig2.py
+python scripts/plot_pipeline_fig2.py
 python scripts/plot_stage_a_diagnostics.py
 python scripts/plot_stage_b_optical.py
 python scripts/plot_stage_a_bathymetry_map.py
-python scripts/plot_figure_s2.py
+python scripts/plot_figure_s1.py
 ```
 
-These five generators produce Figures 2–8 and Figure S1. The unified runner executes the same sequence:
+These five generators produce Figures 2–8 and Figure S1 (`Figure2_Validation_Pipeline` through `Figure8_Bathymetry_Conformal_Map` and `Figure_S1_S3GM_Dichotomy`). The unified runner executes the same sequence:
 
 ```bash
 python scripts/plot_all_figures.py
 ```
 
-Use the archived figure sequence with:
+Use the archived legacy figure sequence under `scripts/legacy/` with:
 
 ```bash
 python scripts/plot_all_figures.py --legacy
 ```
 
-The legacy sequence preserves `plot_figure3.py` through `plot_figure7.py`, followed by `plot_figure_s2.py` and `plot_figure_s3.py`.
+The legacy sequence preserves `legacy/plot_figure3.py` through `legacy/plot_figure7.py` and `legacy/plot_figure_s3.py`.
+
 
 ## Data Root and Reporting Conventions
 
@@ -317,7 +319,7 @@ If you use BathySurrogate in your research, please cite:
 
 ```bibtex
 @article{song2026bathysurrogate,
-  title={BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty},
+  title={BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty},
   author={Song, Xiaolong and Liu, Boliang and Xiao, Zhong and Xu, Haijue and Bai, Yuchuan},
   journal={Computers & Geosciences},
   year={2026},

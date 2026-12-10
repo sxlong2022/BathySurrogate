@@ -10,7 +10,7 @@ is correctly installed and configured. It tests:
 3. Basic Random Forest surrogate functionality (training & prediction)
 4. YAML configuration file loading and validation
 5. S3GM model wrapper configuration initialization
-6. ECSS diagnostic module exports and synthetic geostatistics, spatial, and optical checks
+6. CAGEO diagnostic module exports and synthetic geostatistics, spatial, and optical checks
 
 Usage:
     python tests/quick_test.py
@@ -264,9 +264,9 @@ def test_s3gm_wrapper():
         return False
 
 
-def test_ecss_diagnostics():
-    """Test 6: Verify ECSS diagnostic exports and synthetic smoke workflows."""
-    print_header("Test 6: ECSS Diagnostic Modules")
+def test_cageo_diagnostics():
+    """Test 6: Verify CAGEO diagnostic exports and synthetic smoke workflows."""
+    print_header("Test 6: CAGEO Diagnostic Modules")
     passed = True
 
     try:
@@ -361,7 +361,7 @@ def main():
     results.append(("Random Forest", test_random_forest()))
     results.append(("Configuration Loading", test_config_loading()))
     results.append(("S3GM Wrapper", test_s3gm_wrapper()))
-    results.append(("ECSS Diagnostics", test_ecss_diagnostics()))
+    results.append(("CAGEO Diagnostics", test_cageo_diagnostics()))
     
     # Summary
     print_header("Test Summary")

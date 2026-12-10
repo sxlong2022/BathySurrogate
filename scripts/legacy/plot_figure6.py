@@ -10,7 +10,7 @@ All values are computed from the SSOT table, so the reported strata match
 the manuscript tables exactly.
 
 Usage:
-    python scripts/plot_figure6.py
+    python scripts/legacy/plot_figure6.py
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _common import (apply_style, distance_km, load_config, model_style,
                      report, require_file, resolve_input, save_figure)
@@ -153,7 +153,7 @@ def main() -> int:
                ncol=len(PANEL_MODELS), frameon=True, framealpha=0.95,
                edgecolor="#bdc3c7", fancybox=False)
 
-    png_path, pdf_path = save_figure(fig, config, "Figure_6")
+    png_path, pdf_path = save_figure(fig, config, "Legacy_Figure_6")
     report(png_path, pdf_path, f"strata={len(depth_masks)}")
     return 0
 

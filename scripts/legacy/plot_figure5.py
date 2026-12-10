@@ -9,7 +9,7 @@ Panels:
         which would inflate significance through spatial autocorrelation.
 
 Usage:
-    python scripts/plot_figure5.py
+    python scripts/legacy/plot_figure5.py
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _common import (apply_style, block_mae, bootstrap_mean_ci, load_config,
                      model_style, report, require_file, resolve_input,
@@ -133,7 +133,7 @@ def main() -> int:
     ax.grid(axis="y", linestyle=":", zorder=1)
     ax.set_title("(b)", loc="left", fontsize=10, fontweight="bold", pad=8)
 
-    png_path, pdf_path = save_figure(fig, config, "Figure_5")
+    png_path, pdf_path = save_figure(fig, config, "Legacy_Figure_5")
     report(png_path, pdf_path, f"blocks={n_blocks}")
     return 0
 

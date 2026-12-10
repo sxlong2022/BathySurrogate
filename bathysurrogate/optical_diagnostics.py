@@ -1,4 +1,4 @@
-"""Full-spectrum Sentinel-2 SPM proxies, KSG CMI, and optical diagnostics for ECSS E6."""
+"""Full-spectrum Sentinel-2 SPM proxies, KSG CMI, and optical diagnostics for Stage B (E6)."""
 from __future__ import annotations
 
 from dataclasses import dataclass

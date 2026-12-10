@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["numpy", "matplotlib", "PyYAML", "netCDF4", "scipy"]
 # ///
-"""Render ECSS Stage A diagnostic figures (A1-A4) from verified CSV/NPZ outputs."""
+"""Render CAGEO Stage A diagnostic figures (Figures 3, 4, 6, 7) from verified CSV/NPZ outputs."""
 from __future__ import annotations
 
 import csv
@@ -18,7 +18,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
-from _common import apply_style, load_config, panel_tag, repo_path, resolve_input  # noqa: E402
+from _common import apply_style, load_config, panel_tag, resolve_input, resolve_stage_dir  # noqa: E402
 _DIAG_SPEC = importlib.util.spec_from_file_location(
     "bathysurrogate_spatial_diagnostics",
     Path(__file__).resolve().parents[1] / "bathysurrogate" / "spatial_diagnostics.py",
@@ -132,7 +132,7 @@ def plot_fig_a1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     panel_tag(ax, "(d)", config)
 
     fig.tight_layout()
-    save_pair(fig, fig_dir, "Figure_A1_Release_TID_Slope_Physics", config["style"]["savefig_dpi"])
+    save_pair(fig, fig_dir, "Figure6_GEBCO_Release_Slope_Physics", config["style"]["savefig_dpi"])
 
 
 def plot_fig_a2(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
@@ -191,7 +191,7 @@ def plot_fig_a2(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=5, frameon=True, fontsize=10.2, bbox_to_anchor=(0.48, -0.02))
     fig.tight_layout(rect=[0.0, 0.09, 1.0, 1.0])
-    save_pair(fig, fig_dir, "Figure_A2_Spatial_Leakage_BLOO_AOA", config["style"]["savefig_dpi"])
+    save_pair(fig, fig_dir, "Figure4_Spatial_Leakage_BLOO_AOA", config["style"]["savefig_dpi"])
 
 
 def plot_fig_a3(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
@@ -261,7 +261,7 @@ def plot_fig_a3(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
 
     fig.legend(handles=fam_handles, loc="lower center", ncol=3, frameon=True, fontsize=9.0, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=[0.0, 0.11, 1.0, 1.0])
-    save_pair(fig, fig_dir, "Figure_A3_19Model_Benchmark_Deconfounded", config["style"]["savefig_dpi"])
+    save_pair(fig, fig_dir, "Figure3_19Model_Benchmark", config["style"]["savefig_dpi"])
 
 
 def plot_fig_a4(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
@@ -296,7 +296,7 @@ def plot_fig_a4(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     handles, labels = ax1.get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, frameon=True, fontsize=10.0, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=[0.0, 0.09, 1.0, 1.0])
-    save_pair(fig, fig_dir, "Figure_A4_Nested_Conformal_UQ", config["style"]["savefig_dpi"])
+    save_pair(fig, fig_dir, "Figure7_Nested_Conformal_UQ", config["style"]["savefig_dpi"])
 
 
 def main() -> int:
@@ -309,7 +309,7 @@ def main() -> int:
     config["style"]["panel_tag_size"] = 13.0
     apply_style(config)
     plt.rcParams.update({"axes.titlesize": 12.2})
-    stage_dir = Path(repo_path("results/ecss_stage_a"))
+    stage_dir = resolve_stage_dir("stage_a")
     fig_dir = stage_dir / "figures"
     plot_fig_a1(stage_dir, fig_dir, config)
     plot_fig_a2(stage_dir, fig_dir, config)

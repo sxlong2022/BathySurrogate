@@ -8,11 +8,11 @@ sizes, so the reported conclusions do not depend on an arbitrary grid choice.
 Input:
     ``results/validation/block_sensitivity.csv`` produced by
     ``scripts/compute_block_sensitivity.py``. When that file is absent the
-    published Table S3 values from ``configs/figures.yaml`` are plotted
+    published Table S7 values from ``configs/figures.yaml`` are plotted
     instead, and the fallback is reported on stdout.
 
 Usage:
-    python scripts/plot_figure_s3.py
+    python scripts/legacy/plot_figure_s3.py
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _common import (apply_style, load_config, model_style, report, repo_path,
                      save_figure)
@@ -54,7 +54,7 @@ def load_from_csv(path: str) -> dict:
 
 
 def load_from_config(config: dict) -> dict:
-    """Read the published Table S3 values from the configuration."""
+    """Read the published Table S7 values from the configuration."""
     return config["block_sensitivity"]["table"]
 
 
@@ -74,7 +74,7 @@ def main() -> int:
     else:
         data = load_from_config(config)
         print(f"[WARN] Sensitivity CSV not found: {csv_path}")
-        print("       Plotting the published Table S3 values from "
+        print("       Plotting the published Table S7 values from "
               "configs/figures.yaml. Regenerate with "
               "scripts/compute_block_sensitivity.py.")
 
@@ -168,7 +168,7 @@ def main() -> int:
     ax_score.set_title(r"Correlation and $\mathrm{R}^2$ comparison",
                        fontsize=8.5, fontweight="bold", pad=6)
 
-    png_path, pdf_path = save_figure(fig, config, "Figure_S3")
+    png_path, pdf_path = save_figure(fig, config, "Legacy_Figure_S3")
     report(png_path, pdf_path, f"protocols={len(protocols)}")
     return 0
 

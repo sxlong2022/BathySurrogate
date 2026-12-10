@@ -7,7 +7,7 @@ SSOT table at run time, so the panels cannot drift from the reported
 validation numbers.
 
 Usage:
-    python scripts/plot_figure4.py
+    python scripts/legacy/plot_figure4.py
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _common import (apply_style, calc_metrics, load_config, model_style,
                      report, require_file, resolve_input, save_figure)
@@ -91,7 +91,7 @@ def main() -> int:
         print(f"{key:<10} R2 {stats['r2']:+.3f} | r {stats['corr']:+.3f} | "
               f"RMSE {stats['rmse']:5.2f} m | MAE {stats['mae']:5.2f} m")
 
-    png_path, pdf_path = save_figure(fig, config, "Figure_4")
+    png_path, pdf_path = save_figure(fig, config, "Legacy_Figure_4")
     report(png_path, pdf_path, f"models={len(PANEL_MODELS)}")
     return 0
 

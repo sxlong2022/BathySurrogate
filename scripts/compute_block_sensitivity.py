@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Spatial block geometry sensitivity check (manuscript Table S3).
+"""Spatial block geometry sensitivity check (Supplementary Table S7).
 
 Re-runs the blocked 5-fold protocol with a 4x4 and a 6x6 block grid. The
 check shows that the ranking of models does not depend on the block size,
-which is the claim Table S3 supports.
+which is the claim Supplementary Table S7 supports.
 
 Outputs:
     ``results/validation/block_sensitivity.csv`` with one row per model and

@@ -10,7 +10,7 @@ Outputs:
     ``(n_years, H, W)`` in metres.
 
 Usage:
-    python scripts/build_rf_time_series.py
+    python scripts/legacy/build_rf_time_series.py
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from _common import (load_config, repo_path, require_file, resolve_input,
                      validate_enhanced_checkpoint)

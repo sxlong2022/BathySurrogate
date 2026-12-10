@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ECSS Stage A E1: spatial leakage, BLOO, variograms, and AOA.
+"""CAGEO Stage A E1: spatial leakage, BLOO, variograms, and AOA.
 
 Validation fits use training rows only. Native laplacian NaNs use training-fold
 median imputation. Random-CV std uses ddof=1 over 20 repeats. Delta columns
@@ -7,7 +7,7 @@ are protocol-minus-random. BLOO uses 200 trees for every RF family. The 2x2 grid
 
 # ─── How to run ───
 # $env:BATHYSURROGATE_DATA_ROOT=(Resolve-Path .).Path
-# python code/scripts/run_ecss_e1_spatial_leakage.py
+# python scripts/run_e1_spatial_leakage.py
 """
 from __future__ import annotations
 
@@ -28,12 +28,12 @@ from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import KFold
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import calc_metrics, guarded_optical_features, load_config, repo_path, require_file, resolve_input
+from _common import calc_metrics, guarded_optical_features, load_config, load_land_mask, require_file, resolve_input, resolve_stage_dir
 from bathysurrogate.classic_models import ClassicModels
 from bathysurrogate.geostatistics import coords_norm_to_utm_km, effective_sample_size, fit_variogram_wls, regression_kriging_predict
 from bathysurrogate.spatial_diagnostics import compute_aoa_dissimilarity, load_native_gebco_grid, sample_native_gebco_features
 from build_oof_predictions import pixel_index
-from compute_block_sensitivity import assign_blocks, assign_folds, idw_predict; from plot_figure7 import load_land_mask
+from compute_block_sensitivity import assign_blocks, assign_folds, idw_predict
 N_ESTIMATORS: Final = 200; MAX_WORKERS: Final = min(24, os.cpu_count() or 1)
 BUFFERS_KM: Final = (0.0, 0.5, 1.0, 2.0, 3.0, 4.0, 5.0); BLOCKS: Final = (2, 3, 4, 6, 8)
 TERRAIN_KEYS: Final = ("depth_clipped", "depth_nearest", "slope_m_per_m", "laplacian", "local_std_3x3", "mixed_coast_flag")
@@ -265,8 +265,8 @@ def print_rows(title: str, rows: Sequence[Mapping[str, str | int | float]]) -> N
     print(title, *(" | ".join(f"{key}={value}" for key, value in row.items()) for row in rows), sep="\n")
 
 def main() -> int:
-    """Execute ECSS Stage A experiment E1."""
-    started, data = time.perf_counter(), load_data(); output = Path(repo_path("results/ecss_stage_a"))
+    """Execute CAGEO Stage A experiment E1."""
+    started, data = time.perf_counter(), load_data(); output = resolve_stage_dir("stage_a", create=True)
     output.mkdir(parents=True, exist_ok=True); print(f"[E1] n={data.depths.size} trees={N_ESTIMATORS} workers={MAX_WORKERS}", flush=True)
     part_a = part_a_rows(data); write_csv(output / "e1_cv_regime_comparison.csv", part_a); print_rows("PART A", part_a)
     part_b = part_b_rows(data); write_csv(output / "e1_bloo_decay.csv", part_b); print_rows("PART B", part_b)

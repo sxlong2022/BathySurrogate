@@ -5,10 +5,10 @@
 # ///
 # ─── How to run ───
 # 1. Install uv: curl -LsSf https://astral.sh/uv/install.sh | sh
-# 2. Run from code/: uv run scripts/run_ecss_e0_e4_provenance_physics.py
+# 2. Run from code/: uv run scripts/run_e0_e4_provenance_physics.py
 # 3. Or set BATHYSURROGATE_DATA_ROOT and run with the project Python.
 # ──────────────────
-"""Run ECSS Stage A provenance and GEBCO physics audits (E0 and E4)."""
+"""Run CAGEO Stage A provenance and GEBCO physics audits (E0 and E4)."""
 from __future__ import annotations
 import csv, json, sys
 from pathlib import Path
@@ -19,7 +19,7 @@ from scipy.spatial import cKDTree
 from scipy.stats import linregress, pearsonr, spearmanr
 import statsmodels.api as sm
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
-from _common import calc_metrics, load_config, repo_path, require_file, resolve_input
+from _common import calc_metrics, load_config, repo_path, require_file, resolve_input, resolve_stage_dir
 from bathysurrogate.spatial_diagnostics import (METERS_PER_DEGREE, FeatureSamples, NativeGebcoGrid,
                                                load_native_gebco_grid, sample_native_gebco_features)
 CHART_NAMES: Final = ("44001_depth_sample.xyz", "51001_depth_sample.xyz",
@@ -71,7 +71,7 @@ def load_stage_data() -> StageData:
     if not np.allclose(oof_coords, coords, rtol=0.0, atol=5e-7) or not np.allclose(oof_depths, depths, rtol=0.0, atol=5e-4):
         raise ContractError("OOF coordinates or depths do not match spatial_folds.npz")
     residual = np.array([float(row["gebco_lin"]) for row in rows]) - depths
-    output = Path(repo_path("results/ecss_stage_a"))
+    output = resolve_stage_dir("stage_a", create=True)
     output.mkdir(parents=True, exist_ok=True)
     return StageData(extent, coords, depths, grid, samples, residual, output)
 

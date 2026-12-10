@@ -1,4 +1,4 @@
-"""Unit tests for ECSS Stage B optical diagnostics and KSG CMI."""
+"""Unit tests for Stage B (E6) optical diagnostics and KSG CMI."""
 from __future__ import annotations
 
 import importlib.util

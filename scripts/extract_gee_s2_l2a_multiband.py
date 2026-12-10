@@ -2,7 +2,7 @@
 """Export Sentinel-2 L2A multi-band composites (median, p10, clear-mosaic) via GEE.
 
 Samples B2, B3, B4, B5, B8A, B11 at native 10 m scale for all 447 canonical
-soundings and downloads a 150 m spatial grid for ECSS Stage B (E6) turbidity
+soundings and downloads a 150 m spatial grid for Stage B (E6) turbidity
 and optical negative-transfer diagnostics.
 """
 from __future__ import annotations
@@ -21,7 +21,7 @@ import ee
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import data_root, load_config, require_file, resolve_input  # noqa: E402
+from _common import data_root, load_config, require_file, resolve_input, resolve_stage_dir  # noqa: E402
 
 BANDS: Final = ("B2", "B3", "B4", "B5", "B8A", "B11")
 DEFAULT_PROJECT: Final = os.environ.get("GEE_PROJECT_ID", "YOUR_GEE_PROJECT_ID")
@@ -136,7 +136,7 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="Re-download even if cached outputs exist")
     args = parser.parse_args()
 
-    out_dir = data_root() / "intermediate_results" / "ecss_stage_b"
+    out_dir = resolve_stage_dir("stage_b", base="intermediate_results", create=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     pts_npz = out_dir / "s2_l2a_multiband_points.npz"
     pts_csv = out_dir / "s2_l2a_multiband_points.csv"
