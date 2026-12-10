@@ -1,23 +1,23 @@
 # BathySurrogate
 
-Software and analysis pipeline for **Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry**.
+Software and computational workflow for **Coastal Bathymetric Priors, Optical Negative Transfer, Spatial Validation, and Conformal Uncertainty**.
 
-- **Journal:** *Estuarine, Coastal and Shelf Science* (2026, Under Review)
+- **Journal:** *Computers & Geosciences* (2026, Under Review)
 - **Repository:** https://github.com/sxlong2022/BathySurrogate
 - **Corresponding author:** Xiaolong Song, `xlsong@tju.edu.cn`
 
 ## Overview
 
-BathySurrogate is an open-source Python framework for bathymetric diagnosis and reconstruction in turbid coastal archipelagos. The ECSS study evaluates 19 geostatistical, optical, terrain, and generative models against 447 independent nautical chart soundings in the Shengsi Archipelago, Changjiang Estuary (`122.35–122.60°E`, `30.62–30.80°N`).
+BathySurrogate is an open-source Python workflow for bathymetric diagnosis and reconstruction in turbid coastal archipelagos. The CAGEO study evaluates 19 geostatistical, optical, terrain, and generative models against 447 independent nautical chart soundings in the Shengsi Archipelago, Changjiang Estuary (`122.35–122.60°E`, `30.62–30.80°N`).
 
 The pipeline combines Sentinel-2 Level-2A optical composites, GEBCO 2019–2024 priors, native 15-arcsec terrain diagnostics, spatially blocked cross-validation, buffered leave-one-out evaluation, Area of Applicability analysis, and conditional conformal uncertainty quantification. The S³GM generative model provides a diagnostic environmental surrogate conditioned within observational bounds.
 
-## Verified ECSS Findings
+## Verified CAGEO Findings
 
 - **Optical negative transfer:** 96% of sounding sites remain optically deep ($R_{\mathrm{rs}}(705\,\mathrm{nm}) > 0.025$) in the clearest-decile Sentinel-2 L2A composites. KSG conditional mutual information shows negligible Blue–Green signal beyond GEBCO ($I_{\mathrm{KSG}} = 0.005\text{--}0.011\,\mathrm{nats}$, $p_{\mathrm{Holm}} \ge 0.46$). Red and Red-Edge bands track suspended sediment plumes.
-- **Native-terrain parity:** Native 15-arcsec terrain Random Forest (`rf_no_opt_native`) reaches $R^2 = 0.783$ and $\mathrm{MAE} = 4.42\,\mathrm{m}$. Regression Kriging (`rk`) reaches $R^2 = 0.785$ and $\mathrm{MAE} = 4.30\,\mathrm{m}$. Both models use no optical bands and outperform `IDW (power = 4)` and downsampled 64 × 64 surrogates.
+- **Native-terrain comparison:** Residual native-terrain Random Forest (`res_rf_no_opt_native`) reaches $R^2 = 0.716$ and $\mathrm{MAE} = 4.32\,\mathrm{m}$. Native-terrain Random Forest (`rf_no_opt_native`) reaches $R^2 = 0.713$ and $\mathrm{MAE} = 4.48\,\mathrm{m}$. Regression Kriging (`rk`) reaches $R^2 = 0.694$ and $\mathrm{MAE} = 4.40\,\mathrm{m}$. These models use no optical bands.
 - **Prior physics:** GEBCO error decomposition covers 2019–2024 releases, Type Identifier (TID) provenance, vertical datum offset, and sub-grid 15-arcsec slope smoothing.
-- **Spatial validation:** The protocol uses 4 × 4 and 6 × 6 blocking, BLOO buffers of 0.5–3.0 km, and effective sample size $n_{\mathrm{eff}} = 5.4$. The AOA contains 63.3% of soundings and 95.4% of the 150 m water grid.
+- **Spatial validation:** The protocol uses 4 × 4 and 6 × 6 blocking and BLOO buffers of 0.5–3.0 km. Raw-depth effective sample size is $n_{\mathrm{eff}} = 60.3$; linear-residual effective sample size is $n_{\mathrm{eff}} = 447.0$. The AOA contains 63.3% of soundings and 95.4% of the 150 m water grid.
 - **Conditional conformal UQ:** Three-way nested calibration preserves approximately 90% nominal coverage. Slope-normalized widths reduce flat-shelf $Q_1$ intervals by 32%.
 - **S³GM diagnostic dichotomy:** Conditional anchor fidelity is $R^2 = 0.999$ ($n = 361$). Fold 0 spatial holdout performance is $R^2 = -0.272$, $\mathrm{MAE} = 7.64\,\mathrm{m}$ ($n = 100$).
 
@@ -55,9 +55,9 @@ conda env create -f environment.yml
 conda activate bathysurrogate
 ```
 
-`environment.yml` preserves the pinned Supplementary Material Table S23 environment. It includes Python 3.9.21, PyTorch 2.3.1, CUDA 11.8, NumPy 1.24.4, SciPy 1.13.1, pandas 2.0.3, scikit-learn 1.6.0, netCDF4 1.7.2, Matplotlib 3.7.5, PyYAML 6.0.2, tqdm 4.65.2, joblib 1.4.2, Pillow 9.5.0, `earthengine-api >= 1.5.5`, and `einops >= 0.8.0`.
+`environment.yml` preserves the pinned Supplementary Material Table S23 environment. It includes Python 3.9.21, PyTorch 2.3.1, CUDA 11.8, NumPy 1.24.4, SciPy 1.13.1, pandas 2.0.3, scikit-learn 1.6.0, netCDF4 1.7.2, Matplotlib 3.7.5, PyYAML 6.0.2, tqdm 4.65.2, joblib 1.4.2, Pillow 9.5.0, `statsmodels >= 0.14.0`, `earthengine-api >= 1.5.5`, and `einops >= 0.8.0`.
 
-`statsmodels` is resolved by the workstation environment outside the pinned manifest, as documented in Supplementary Material Section F.1 for the quantile-regression fits of Appendix D.9.
+`statsmodels >= 0.14.0` resolves the quantile-regression dependency used by the diagnostic scripts.
 
 ### 3. Verify the installation
 
@@ -68,7 +68,29 @@ python tests/quick_test.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-The quick test reports 6/6 checks. Test 6 verifies the public `geostatistics`, `spatial_diagnostics`, and `optical_diagnostics` exports. It also runs synthetic ordinary kriging, AOA, blocked conformal, SPM proxy, and optical feature-matrix checks.
+The quick test reports 6/6 checks. Test 6 verifies the public `geostatistics`, `spatial_diagnostics`, and `optical_diagnostics` exports. It also runs synthetic ordinary kriging, AOA, blocked conformal, SPM proxy, and optical feature-matrix checks. The unittest suite includes the end-to-end synthetic tutorial test.
+
+### 4. Run the synthetic tutorial
+
+The tutorial needs no Earth Engine account, GEBCO files, or restricted chart data. It uses seed 42 and completes in less than 10 seconds on a CPU.
+
+```bash
+python examples/run_synthetic_tutorial.py
+python examples/run_synthetic_tutorial.py --out-dir /tmp/bathysurrogate_demo
+python examples/run_synthetic_tutorial.py --no-write
+```
+
+The script generates a coastal depth grid, clustered soundings, a smoothed prior, and six turbid Sentinel-2 bands. It runs spatial blocking, BLOO decay, variogram and effective-sample-size diagnostics, AOA screening, ordinary and regression kriging, native-terrain Random Forest comparisons, ODW screening, KSG conditional mutual information, and three conformal methods.
+
+| Option | Behavior |
+|---|---|
+| `--out-dir PATH` | Write artifacts to `PATH`. The default is `examples/output/`. |
+| `--no-write` | Run in a temporary directory and remove it after execution. |
+| `--seed INT` | Set the random seed. The default is `42`. |
+| `--n-points INT` | Set the synthetic sounding count. The default is `180`. |
+| `--permutations INT` | Set KSG permutation count. The default is `39`. |
+
+Default outputs are `synthetic_summary.csv` and `synthetic_diagnostics.png`. The CSV contains finite spatial, geostatistical, optical, model, and conformal metrics. The PNG previews depth, prior error, ODW screening, and conformal width.
 
 ## Project Structure
 
@@ -94,6 +116,8 @@ The quick test reports 6/6 checks. Test 6 verifies the public `geostatistics`, `
 |   `-- s3gm_default.yaml
 |-- data_acquisition_preprocessing.py
 |-- environment.yml
+|-- examples/
+|   `-- run_synthetic_tutorial.py
 |-- LICENSE
 |-- miwc.py
 |-- README.md
@@ -160,10 +184,11 @@ The quick test reports 6/6 checks. Test 6 verifies the public `geostatistics`, `
     |-- test_e6_optical_mechanism.py
     |-- test_geostatistics.py
     |-- test_plot_all_figures.py
-    `-- test_spatial_diagnostics.py
+|   |-- test_spatial_diagnostics.py
+|   `-- test_synthetic_tutorial.py
 ```
 
-## ECSS Reproduction Workflow
+## CAGEO Reproduction Workflow
 
 The following sequence follows Supplementary Material Table S24. All randomness uses seed 42. Run commands from the repository root.
 
@@ -202,7 +227,7 @@ python run_bathymetry.py --stage 4
 python run_bathymetry.py --stage 5
 ```
 
-### 4. Run the ECSS analyses
+### 4. Run the CAGEO analyses
 
 ```bash
 python scripts/run_ecss_e0_e4_provenance_physics.py
@@ -212,7 +237,7 @@ python scripts/run_ecss_e5_conditional_and_map.py
 python scripts/run_ecss_e6_optical_mechanism.py
 ```
 
-### 5. Render the active ECSS figures
+### 5. Render the active CAGEO figures
 
 ```bash
 python scripts/plot_ecss_pipeline_fig2.py
@@ -284,17 +309,17 @@ sampling:
 
 ### Figure configuration
 
-`configs/figures.yaml` defines input contracts, output roots, domain geometry, model labels, ablation tiers, Random Forest settings, ECSS publication styling, and block-sensitivity fallbacks.
+`configs/figures.yaml` defines input contracts, output roots, domain geometry, model labels, ablation tiers, Random Forest settings, CAGEO publication styling, and block-sensitivity fallbacks.
 
 ## Citation
 
 If you use BathySurrogate in your research, please cite:
 
 ```bibtex
-@article{song2026optical,
-  title={Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry},
+@article{song2026bathysurrogate,
+  title={BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty},
   author={Song, Xiaolong and Liu, Boliang and Xiao, Zhong and Xu, Haijue and Bai, Yuchuan},
-  journal={Estuarine, Coastal and Shelf Science},
+  journal={Computers & Geosciences},
   year={2026},
   note={Under Review}
 }

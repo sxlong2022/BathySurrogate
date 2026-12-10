@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-BathySurrogate: Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry
-ECSS Pipeline Execution Script
-Pipeline Execution Script
+BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing
+Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty
+Computers & Geosciences Pipeline Execution Script
 
 Usage:
     python run_bathymetry.py --stage <num>
@@ -63,7 +63,7 @@ def setup_logging():
 
 def parse_args():
     """Parse command line arguments."""
-    parser = argparse.ArgumentParser(description='BathySurrogate: Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry')
+    parser = argparse.ArgumentParser(description='BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty')
     parser.add_argument(
         '--stage',
         type=str,

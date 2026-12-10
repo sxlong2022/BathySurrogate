@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry"
+title: "BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty"
 message: "If you use this software, please cite it as below."
 type: software
 authors:
@@ -22,10 +22,18 @@ authors:
 repository-code: "https://github.com/sxlong2022/BathySurrogate"
 license: MIT
 version: 1.1.0
+keywords:
+  - bathymetry
+  - computational workflow
+  - optical negative transfer
+  - spatial validation
+  - conformal uncertainty
+  - geostatistics
+  - remote sensing
 date-released: 2026-12-03
 preferred-citation:
   type: article
-  title: "Optical Negative Transfer, Prior Smoothing, and Spatial Validation in Turbid-Estuary Bathymetry"
+  title: "BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Coastal Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty"
   author:
     - family-names: Song
       given-names: Xiaolong
@@ -43,6 +51,6 @@ preferred-citation:
     - family-names: Bai
       given-names: Yuchuan
       affiliation: "State Key Laboratory of Hydraulic Engineering Intelligent Construction and Operation, Tianjin University, Tianjin 300354, China; Institute for Sedimentation on River and Coastal Engineering, Tianjin University, Tianjin 300354, China"
-  journal: "Estuarine, Coastal and Shelf Science"
+  journal: "Computers & Geosciences"
   year: 2026
   status: under-review

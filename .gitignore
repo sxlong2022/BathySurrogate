@@ -24,6 +24,7 @@ GEBCO_Bathymetry/
 Official_nautical_chart/
 intermediate_results/
 results/
+examples/output/
 logging/
 
 # Temporary files

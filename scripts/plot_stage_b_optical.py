@@ -142,7 +142,7 @@ def plot_fig_b1(stage_dir: Path, fig_dir: Path, config: dict[str, Any]) -> None:
     ax.set_ylabel(r"KSG $I(z; X \mid g)$ (nats)")
     ax.set_title("Conditional mutual information beyond GEBCO")
     ax.set_ylim(-0.006, 0.195)
-    ax.legend(frameon=True, fontsize=9.6, loc="upper left")
+    ax.legend(frameon=True, fontsize=9.6, loc="upper right")
     panel_tag(ax, "(c)", config)
     # Panel (d): Spatial map of 2018-2023 p10 B5 (705 nm) ODW proxy
     ax = axes[1, 1]

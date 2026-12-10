@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Render Figure 8 (Figure A5): Reconstructed bathymetry, prior residual, and conformal width map."""
+"""Render Figure 8 (Figure A5) with a 5 km scale bar and north arrow."""
 from __future__ import annotations
 
 import shutil
 import sys
 from pathlib import Path
+from typing import Final
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -14,6 +15,31 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import data_root, load_config, require_file, resolve_input
 from plot_stage_a_diagnostics import apply_style, panel_tag
 
+SCALE_BAR_LON_DEGREES: Final = 0.05224
+
+
+def add_cartographic_annotations(ax: plt.Axes, extent: tuple[float, float, float, float]) -> None:
+    """Add a 5 km longitude scale and compact north arrow in open water."""
+    west, south, east, north = extent
+    lon_span, lat_span = east - west, north - south
+    x0 = east - SCALE_BAR_LON_DEGREES - 0.035 * lon_span
+    y0 = north - 0.060 * lat_span
+    ax.plot([x0, x0 + SCALE_BAR_LON_DEGREES], [y0, y0], color="white", linewidth=4.0, solid_capstyle="butt")
+    ax.plot([x0, x0 + SCALE_BAR_LON_DEGREES], [y0, y0], color="black", linewidth=1.8, solid_capstyle="butt")
+    ticks = [x0, x0 + SCALE_BAR_LON_DEGREES]
+    for x in ticks:
+        ax.plot([x, x], [y0 - 0.006 * lat_span, y0 + 0.006 * lat_span], color="white", linewidth=3.0)
+        ax.plot([x, x], [y0 - 0.006 * lat_span, y0 + 0.006 * lat_span], color="black", linewidth=1.2)
+    ax.text(x0 + SCALE_BAR_LON_DEGREES / 2.0, y0 + 0.010 * lat_span, "5 km",
+            ha="center", va="bottom", fontsize=8.6, weight="bold",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="white", alpha=0.88, edgecolor="none"))
+    xn = east - 0.022 * lon_span
+    yn = north - 0.190 * lat_span
+    ax.annotate("", xy=(xn, yn + 0.030 * lat_span), xytext=(xn, yn),
+                arrowprops=dict(arrowstyle="-|>", color="black", lw=1.3, mutation_scale=11),
+                bbox=dict(boxstyle="circle,pad=0.18", facecolor="white", alpha=0.82, edgecolor="none"))
+    ax.text(xn, yn + 0.036 * lat_span, "N", ha="center", va="bottom", fontsize=8.8, weight="bold",
+            bbox=dict(boxstyle="round,pad=0.12", facecolor="white", alpha=0.82, edgecolor="none"))
 
 def main() -> int:
     cfg = load_config()
@@ -54,6 +80,8 @@ def main() -> int:
         ax.set_title(title)
         ax.set_xticks([122.4, 122.5, 122.6])
         panel_tag(ax, f"({chr(97 + idx)})", cfg)
+        if idx == 0:
+            add_cartographic_annotations(ax, (west, south, east, north))
 
     fig.tight_layout()
     fig_dir = stage_dir / "figures"
