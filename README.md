@@ -158,17 +158,6 @@ Default outputs are `synthetic_summary.csv` and `synthetic_diagnostics.png`. The
 |   |-- compute_block_wilcoxon.py
 |   |-- compute_strata_metrics.py
 |   |-- extract_gee_s2_l2a_multiband.py
-|   |-- legacy/
-|   |   |-- build_rf_time_series.py
-|   |   |-- compute_temporal_metrics.py
-|   |   |-- generate_ablation_data_and_plot.py
-|   |   |-- harmonize_ablation_experiment.py
-|   |   |-- plot_figure_s3.py
-|   |   |-- plot_figure3.py
-|   |   |-- plot_figure4.py
-|   |   |-- plot_figure5.py
-|   |   |-- plot_figure6.py
-|   |   `-- plot_figure7.py
 |   |-- plot_all_figures.py
 |   |-- plot_figure_s1.py
 |   |-- plot_pipeline_fig2.py
@@ -253,15 +242,6 @@ These five generators produce Figures 2–8 and Figure S1 (`Figure2_Validation_P
 ```bash
 python scripts/plot_all_figures.py
 ```
-
-Use the archived legacy figure sequence under `scripts/legacy/` with:
-
-```bash
-python scripts/plot_all_figures.py --legacy
-```
-
-The legacy sequence preserves `legacy/plot_figure3.py` through `legacy/plot_figure7.py` and `legacy/plot_figure_s3.py`.
-
 
 ## Data Root and Reporting Conventions
 
