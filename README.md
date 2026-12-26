@@ -2,7 +2,7 @@
 
 Software and computational workflow for **Bathymetric Priors, Optical Negative Transfer, Spatial Validation, and Conformal Uncertainty**.
 
-- **Journal:** *Computers & Geosciences* (2026, Under Review)
+- **Journal:** *Computers & Geosciences* (2026)
 - **Repository:** https://github.com/sxlong2022/BathySurrogate
 - **Corresponding author:** Xiaolong Song, `xlsong@tju.edu.cn`
 
@@ -302,8 +302,7 @@ If you use BathySurrogate in your research, please cite:
   title={BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty},
   author={Song, Xiaolong and Liu, Boliang and Xiao, Zhong and Xu, Haijue and Bai, Yuchuan},
   journal={Computers & Geosciences},
-  year={2026},
-  note={Under Review}
+  year={2026}
 }
 ```
 
