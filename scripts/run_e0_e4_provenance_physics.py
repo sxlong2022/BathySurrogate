@@ -8,7 +8,7 @@
 # 2. Run from code/: uv run scripts/run_e0_e4_provenance_physics.py
 # 3. Or set BATHYSURROGATE_DATA_ROOT and run with the project Python.
 # ──────────────────
-"""Run CAGEO Stage A provenance and GEBCO physics audits (E0 and E4)."""
+"""Run Stage A provenance and GEBCO physics audits (E0 and E4)."""
 from __future__ import annotations
 import csv, json, sys
 from pathlib import Path

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Figure 2: CAGEO Leakage-Controlled Spatial Validation & Diagnostic Pipeline."""
+"""Render Figure 2: Leakage-Controlled Spatial Validation & Diagnostic Pipeline."""
 from __future__ import annotations
 
 import sys

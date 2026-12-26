@@ -3,7 +3,7 @@
 # requires-python = ">=3.9"
 # dependencies = ["numpy", "matplotlib", "PyYAML", "netCDF4", "scipy"]
 # ///
-"""Render CAGEO Stage A diagnostic figures (Figures 3, 4, 6, 7) from verified CSV/NPZ outputs."""
+"""Render Stage A diagnostic figures (Figures 3, 4, 6, 7) from verified CSV/NPZ outputs."""
 from __future__ import annotations
 
 import csv

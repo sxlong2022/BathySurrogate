@@ -2,13 +2,13 @@
 """
 BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing
 Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty
-Computers & Geosciences Legacy Pipeline Driver (Appendix C Single-Fold S3GM Diagnostics)
+Legacy Pipeline Driver (Appendix C Single-Fold S3GM Diagnostics)
 
 Usage:
     python run_bathymetry.py --stage <num>
 
 Note:
-    Canonical CAGEO spatial-blocking, optical-mechanism, and conformal-UQ analyses
+    Canonical manuscript spatial-blocking, optical-mechanism, and conformal-UQ analyses
     are executed via scripts/run_e0_e4_provenance_physics.py through
     scripts/run_e6_optical_mechanism.py (see Supplementary Material Table S24).
 

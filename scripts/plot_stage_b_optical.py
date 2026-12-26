@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render CAGEO Stage B (E6) optical diagnostic figure (Figure 5)."""
+"""Render Stage B (E6) optical diagnostic figure (Figure 5)."""
 from __future__ import annotations
 
 import csv

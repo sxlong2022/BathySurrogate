@@ -8,7 +8,7 @@
 # 2. Run: uv run scripts/run_e2_e3_e5_geostats_uq.py
 # 3. Or use the project environment: python scripts/run_e2_e3_e5_geostats_uq.py
 # ──────────────────
-"""Run CAGEO Stage A experiments E2, E3, and E5 without leakage."""
+"""Run Stage A experiments E2, E3, and E5 without leakage."""
 from __future__ import annotations
 import csv
 import sys

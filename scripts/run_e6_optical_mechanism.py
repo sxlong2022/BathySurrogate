@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run CAGEO Stage B (E6): full-spectrum Sentinel-2 SPM proxies & negative-transfer diagnostics."""
+"""Run Stage B (E6): full-spectrum Sentinel-2 SPM proxies & negative-transfer diagnostics."""
 from __future__ import annotations
 
 import os

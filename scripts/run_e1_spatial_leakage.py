@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CAGEO Stage A E1: spatial leakage, BLOO, variograms, and AOA.
+"""Stage A E1: spatial leakage, BLOO, variograms, and AOA.
 
 Validation fits use training rows only. Native laplacian NaNs use training-fold
 median imputation. Random-CV std uses ddof=1 over 20 repeats. Delta columns
@@ -265,7 +265,7 @@ def print_rows(title: str, rows: Sequence[Mapping[str, str | int | float]]) -> N
     print(title, *(" | ".join(f"{key}={value}" for key, value in row.items()) for row in rows), sep="\n")
 
 def main() -> int:
-    """Execute CAGEO Stage A experiment E1."""
+    """Execute Stage A experiment E1."""
     started, data = time.perf_counter(), load_data(); output = resolve_stage_dir("stage_a", create=True)
     output.mkdir(parents=True, exist_ok=True); print(f"[E1] n={data.depths.size} trees={N_ESTIMATORS} workers={MAX_WORKERS}", flush=True)
     part_a = part_a_rows(data); write_csv(output / "e1_cv_regime_comparison.csv", part_a); print_rows("PART A", part_a)

@@ -137,7 +137,7 @@ rf:
   n_jobs: -1
 
 # ---------------------------------------------------------------------------
-# Publication styling (Elsevier Computers & Geosciences layout)
+# Publication styling (manuscript layout)
 # ---------------------------------------------------------------------------
 style:
   font_family: serif
@@ -166,7 +166,7 @@ analysis:
   distance_bins: 16
 
 # ---------------------------------------------------------------------------
-# Spatial block geometry sensitivity (CAGEO validation diagnostics, Table S7).
+# Spatial block geometry sensitivity (validation diagnostics, Table S7).
 #
 # Published reference values. Regenerate them with
 # scripts/compute_block_sensitivity.py, which writes

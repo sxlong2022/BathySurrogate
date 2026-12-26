@@ -2,17 +2,16 @@
 
 Software and computational workflow for **Bathymetric Priors, Optical Negative Transfer, Spatial Validation, and Conformal Uncertainty**.
 
-- **Journal:** *Computers & Geosciences* (2026)
 - **Repository:** https://github.com/sxlong2022/BathySurrogate
 - **Corresponding author:** Xiaolong Song, `xlsong@tju.edu.cn`
 
 ## Overview
 
-BathySurrogate is an open-source Python workflow for bathymetric diagnosis and reconstruction in turbid coastal archipelagos. The CAGEO study evaluates 19 geostatistical, optical, terrain, and generative models against 447 independent nautical chart soundings in the Shengsi Archipelago, Changjiang Estuary (`122.35–122.60°E`, `30.62–30.80°N`).
+BathySurrogate is an open-source Python workflow for bathymetric diagnosis and reconstruction in turbid coastal archipelagos. The study evaluates 19 geostatistical, optical, terrain, and generative models against 447 independent nautical chart soundings in the Shengsi Archipelago, Changjiang Estuary (`122.35–122.60°E`, `30.62–30.80°N`).
 
 The pipeline combines Sentinel-2 Level-2A optical composites, GEBCO 2019–2024 priors, native 15-arcsec terrain diagnostics, spatially blocked cross-validation, buffered leave-one-out evaluation, Area of Applicability analysis, and conditional conformal uncertainty quantification. The S³GM generative model provides a diagnostic environmental surrogate conditioned within observational bounds.
 
-## Verified CAGEO Findings
+## Verified Findings
 
 - **Optical negative transfer:** 96% of sounding sites remain optically deep ($B_5 > 0.03$ at $705\,\mathrm{nm}$) in the clearest-decile Sentinel-2 L2A composites. KSG conditional mutual information shows negligible Blue–Green signal beyond GEBCO ($I_{\mathrm{KSG}} = 0.005\text{--}0.011\,\mathrm{nats}$, $p_{\mathrm{Holm}} \ge 0.46$). Red and Red-Edge bands track suspended sediment plumes.
 - **Native-terrain comparison:** Residual native-terrain Random Forest (`res_rf_no_opt_native`) reaches $R^2 = 0.716$ and $\mathrm{MAE} = 4.32\,\mathrm{m}$. Native-terrain Random Forest (`rf_no_opt_native`) reaches $R^2 = 0.713$ and $\mathrm{MAE} = 4.48\,\mathrm{m}$. Regression Kriging (`rk`) reaches $R^2 = 0.694$ and $\mathrm{MAE} = 4.40\,\mathrm{m}$. These models use no optical bands.
@@ -178,7 +177,7 @@ Default outputs are `synthetic_summary.csv` and `synthetic_diagnostics.png`. The
 |   `-- test_synthetic_tutorial.py
 ```
 
-## CAGEO Reproduction Workflow
+## Reproduction Workflow
 
 The following sequence follows Supplementary Material Table S24. All randomness uses seed 42. Run commands from the repository root.
 
@@ -217,7 +216,7 @@ python run_bathymetry.py --stage 4
 python run_bathymetry.py --stage 5
 ```
 
-### 4. Run the CAGEO analyses
+### 4. Run the analyses
 
 ```bash
 python scripts/run_e0_e4_provenance_physics.py
@@ -227,7 +226,7 @@ python scripts/run_e5_conditional_and_map.py
 python scripts/run_e6_optical_mechanism.py
 ```
 
-### 5. Render the active CAGEO figures
+### 5. Render the active figures
 
 ```bash
 python scripts/plot_pipeline_fig2.py
@@ -291,18 +290,19 @@ sampling:
 
 ### Figure configuration
 
-`configs/figures.yaml` defines input contracts, output roots, domain geometry, model registry, Random Forest settings, CAGEO publication styling, and block-sensitivity reference values.
+`configs/figures.yaml` defines input contracts, output roots, domain geometry, model registry, Random Forest settings, publication styling, and block-sensitivity reference values.
 
 ## Citation
 
 If you use BathySurrogate in your research, please cite:
 
 ```bibtex
-@article{song2026bathysurrogate,
+@software{song2026bathysurrogate,
   title={BathySurrogate: A Spatially Validated Computational Workflow for Diagnosing Bathymetric Priors, Optical Negative Transfer, and Conformal Uncertainty},
   author={Song, Xiaolong and Liu, Boliang and Xiao, Zhong and Xu, Haijue and Bai, Yuchuan},
-  journal={Computers & Geosciences},
-  year={2026}
+  year={2026},
+  url={https://github.com/sxlong2022/BathySurrogate},
+  version={1.1.0}
 }
 ```
 

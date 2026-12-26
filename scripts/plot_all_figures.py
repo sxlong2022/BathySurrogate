@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the active CAGEO figure set.
+"""Render the active manuscript figure set.
 
 The sequence produces:
     Figure 2            Validation and diagnostic pipeline
@@ -20,8 +20,8 @@ import sys
 
 SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 
-#: Active CAGEO generators from Supplementary Material Table S24.
-CAGEO_FIGURES = [
+#: Active generators from Supplementary Material Table S24.
+ACTIVE_FIGURES = [
     ("Figure 2  Validation and diagnostic pipeline", "plot_pipeline_fig2.py"),
     ("Figures 3, 4, 6, 7  Stage A diagnostics", "plot_stage_a_diagnostics.py"),
     ("Figure 5  Optical negative transfer", "plot_stage_b_optical.py"),
@@ -31,16 +31,16 @@ CAGEO_FIGURES = [
 
 
 def select_figures() -> tuple[tuple[str, str], ...]:
-    """Return the ordered CAGEO figure-generator sequence."""
-    return tuple(CAGEO_FIGURES)
+    """Return the ordered active figure-generator sequence."""
+    return tuple(ACTIVE_FIGURES)
 
 
 def main() -> int:
-    """Render all active CAGEO figure generators sequentially."""
+    """Render all active figure generators sequentially."""
     figures = select_figures()
 
     print("=" * 70)
-    print("RENDERING CAGEO MANUSCRIPT FIGURES")
+    print("RENDERING MANUSCRIPT FIGURES")
     print("=" * 70)
 
     for label, script in figures:

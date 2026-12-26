@@ -1,4 +1,4 @@
-"""Behavioral tests for CAGEO figure-runner selection."""
+"""Behavioral tests for the active figure-runner selection."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ _SPEC.loader.exec_module(_MODULE)
 
 
 class FigureSequenceTests(unittest.TestCase):
-    def test_sequence_uses_active_cageo_generators(self) -> None:
+    def test_sequence_uses_active_generators(self) -> None:
         figures = _MODULE.select_figures()
         self.assertEqual(
             tuple(script for _, script in figures),

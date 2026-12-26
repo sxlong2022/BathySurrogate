@@ -227,7 +227,7 @@ def bootstrap_mean_ci(differences: np.ndarray, n_resamples: int = 10000,
 
 
 def apply_style(config: Dict) -> None:
-    """Apply the Elsevier Computers & Geosciences (CAGEO) publication style defined in the configuration."""
+    """Apply the publication style defined in the configuration."""
     import matplotlib
 
     matplotlib.use("Agg")
