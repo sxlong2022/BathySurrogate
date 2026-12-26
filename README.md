@@ -291,7 +291,7 @@ sampling:
 
 ### Figure configuration
 
-`configs/figures.yaml` defines input contracts, output roots, domain geometry, model labels, ablation tiers, Random Forest settings, CAGEO publication styling, and block-sensitivity fallbacks.
+`configs/figures.yaml` defines input contracts, output roots, domain geometry, model registry, Random Forest settings, CAGEO publication styling, and block-sensitivity reference values.
 
 ## Citation
 

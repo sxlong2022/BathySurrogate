@@ -124,7 +124,7 @@ models:
     marker: 'X'
 
 # ---------------------------------------------------------------------------
-# Random Forest settings reused by the ablation experiment
+# Random Forest hyperparameters shared by the OOF and diagnostic scripts
 # ---------------------------------------------------------------------------
 rf:
   n_estimators: 500
@@ -168,10 +168,9 @@ analysis:
 # ---------------------------------------------------------------------------
 # Spatial block geometry sensitivity (CAGEO validation diagnostics, Table S7).
 #
-# These are the published sensitivity values. Regenerate them with
+# Published reference values. Regenerate them with
 # scripts/compute_block_sensitivity.py, which writes
 # results/validation/block_sensitivity.csv.
-# CSV and falls back to the values below when it is absent.
 # ---------------------------------------------------------------------------
 block_sensitivity:
   csv_path: results/validation/block_sensitivity.csv
